@@ -325,11 +325,11 @@
       if (!currentMain) return;
       const lastTwo = currentMain.slice(-2);
       if (selectedArr.includes(lastTwo)) {
-        alert(`Số ${lastTwo} đã tồn tại`);
+        alert(`đã tồn tại`);
       } else {
         selectedArr.push(lastTwo);
         updateUI();
-        alert(`Đã thêm số ${lastTwo}`);
+        alert(`Đã thêm`);
       }
     };
 
@@ -340,11 +340,11 @@
         const lastTwoFromDB = currentMain ? currentMain.slice(-2) : '';
         if (lastTwoFromDB) {
           if (selectedArr.includes(lastTwoFromDB)) {
-            alert(`Số ${lastTwoFromDB} đã tồn tại trong dàn!`);
+            alert(`đã tồn tại`);
           } else {
             selectedArr.push(lastTwoFromDB);
             updateUI();
-            alert(`Tự động thêm ${lastTwoFromDB} từ IP octet`);
+            alert(`đã thêm`);
           }
         }
       }
@@ -360,7 +360,7 @@
     
       if (lastOctet.length === 3) {
         const lastTwoFromDB = currentMain ? currentMain.slice(-2) : '';
-        let message = `Octet 3 số: Loại\n${lastOctet}`;
+        let message = `Loại}`;
         alert(message);
       }
    
@@ -378,14 +378,14 @@
 
     function startCountdown() {
       clearInterval(countdownInterval);
-      countdownTimer = 2;
+      countdownTimer = 1;
       document.getElementById('timer').textContent = countdownTimer;
       countdownInterval = setInterval(() => {
         countdownTimer--;
         document.getElementById('timer').textContent = countdownTimer;
         if (countdownTimer <= 0) {
           checkAndPredict();
-          countdownTimer = 2;
+          countdownTimer = 1;
           document.getElementById('timer').textContent = countdownTimer;
         }
       }, 1000);
