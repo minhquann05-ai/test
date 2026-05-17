@@ -170,7 +170,7 @@
     let currentMain = "";
     let countdownTimer = 1;
     let countdownInterval = null;
-    let isFetchingIP = false;           // ← KHÓA quan trọng để tránh chồng chéo
+    let isFetchingIP = false;
 
     // GRID
     const grid = document.getElementById('grid');
@@ -271,7 +271,7 @@
     }
     load();
 
-    // ==================== SINH SỐ THEO IP (ĐÃ FIX) ====================
+    // ==================== SINH SỐ THEO IP (ĐÃ FIX + KHÔI PHỤC THÔNG BÁO LOẠI) ====================
     function seededRandom(seed) {
       let x = Math.sin(seed) * 10000;
       return function() {
@@ -280,15 +280,11 @@
       };
     }
 
-    // Fetch IP có timeout + abort
     async function fetchIP() {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 7000);
-
       try {
-        const res = await fetch('https://api.ipify.org?format=json', {
-          signal: controller.signal
-        });
+        const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
         const data = await res.json();
         return data.ip;
       } catch(e) {
@@ -299,7 +295,7 @@
     }
 
     async function checkAndPredict() {
-      if (isFetchingIP) return;           // ← KHÓA: không cho fetch chồng chéo
+      if (isFetchingIP) return;
       isFetchingIP = true;
 
       try {
@@ -308,11 +304,19 @@
 
         currentIP = newIP;
         await generateAndShow(newIP);
-        autoAddFromIP(newIP);
+
+        const lastOctet = newIP.split('.').pop();
+
+        // ← DÒNG THÔNG BÁO "LOẠI" KHI IP 3 SỐ (đã khôi phục)
+        if (lastOctet.length === 3) {
+          alert(`LOẠI`);
+        } else {
+          autoAddFromIP(newIP);
+        }
       } catch(e) {
         console.log("Lỗi fetch IP:", e);
       } finally {
-        isFetchingIP = false;             // ← LUÔN NHẢ KHÓA
+        isFetchingIP = false;
       }
     }
 
@@ -338,7 +342,7 @@
       let html = `
         <div class="ip-line">📍 IP: <strong>${selectedArr.length}</strong> • ${ip}</div>
         <div class="row-gen"><span class="row-name">Số Chính</span><span class="row-numbers">csa3sad${data.main}mmsan2asdv</span></div>
-        <button class="btn-add-db" onclick="addLastTwoDigits()">➕ Thêm (thủ công)</button>
+        <button class="btn-add-db" onclick="addLastTwoDigits()">➕</button>
       `;
       document.getElementById('genResult').innerHTML = html;
       document.getElementById('genResult').style.display = 'block';
@@ -382,7 +386,7 @@
         countdownTimer--;
         document.getElementById('timer').textContent = countdownTimer;
         if (countdownTimer <= 0) {
-          checkAndPredict();           // ← an toàn nhờ lock
+          checkAndPredict();
           countdownTimer = 1;
           document.getElementById('timer').textContent = countdownTimer;
         }
