@@ -103,19 +103,19 @@
     <div class="generator-box">
       <div class="gen-header">IP</div>
       <p class="gen-subtitle"> địa chỉ IP • IP octet</p>
-   
+  
       <button id="genBtn" class="btn" style="background:#1e40af;color:white;width:100%;margin-bottom:15px;">TẠO / LÀM MỚI BỘ SỐ</button>
-   
+  
       <div id="genStatus" style="text-align:center;font-size:0.9rem;color:#10b981;margin-bottom:8px;">Đang theo dõi IP...</div>
-   
+  
       <div id="countdown" style="text-align:center;font-size:1.1rem;color:#f59e0b;margin:12px 0;">
-        Kiểm tra IP sau: <strong id="timer">5</strong>s
+        Kiểm tra IP sau: <strong id="timer">1</strong>s
       </div>
-   
+  
       <div id="genResult" class="gen-result" style="display:none;"></div>
     </div>
     <div class="big-spacer">
-      ▼  ▼
+      ▼ ▼
     </div>
     <div id="grid" class="grid"></div>
     <div class="controls-container">
@@ -141,7 +141,7 @@
     <div class="result">
       <h2>KẾT QUẢ DÀN SỐ (THỨ TỰ CHỌN)</h2>
       <textarea id="output" readonly placeholder="Dàn số..."></textarea>
-  
+ 
       <h2>GHI CHÚ / PROXY (ĐỒNG BỘ)</h2>
       <textarea id="freeInput" class="custom-notes" placeholder="Nhập bất cứ thứ gì..."></textarea>
       <button id="copyNotesBtn" class="btn btn-copy-notes">SAO CHÉP GHI CHÚ</button>
@@ -162,13 +162,15 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const docRef = db.collection("selected_numbers").doc('my_grid_data_v1');
+    
     let selectedArr = [];
     let isRunning = false;
     const freeInput = document.getElementById('freeInput');
     let currentIP = null;
     let currentMain = "";
-    let countdownTimer = 5;
+    let countdownTimer = 1;
     let countdownInterval = null;
+    let isFetchingIP = false;           // ← KHÓA quan trọng để tránh chồng chéo
 
     // GRID
     const grid = document.getElementById('grid');
@@ -183,7 +185,6 @@
         grid.appendChild(btn);
       }
     }
-
     function toggle(v) {
       const idx = selectedArr.indexOf(v);
       if (idx > -1) selectedArr.splice(idx, 1);
@@ -191,7 +192,6 @@
       updateUI();
     }
 
-    // ==================== HÀM UPDATEUI ĐÃ SỬA - REALTIME IP COUNT ====================
     function updateUI(saveDb=true){
       document.getElementById('count').textContent = selectedArr.length;
       let low = 0, high = 0;
@@ -207,16 +207,12 @@
       }
       document.getElementById('output').value = displayLines.join('\n\n');
       document.querySelectorAll('.cell').forEach(c => c.classList.toggle('selected', selectedArr.includes(c.dataset.value)));
-
-      // Cập nhật số lượng sau IP realtime
+      
       const ipStrong = document.querySelector('#genResult .ip-line strong');
-      if (ipStrong) {
-        ipStrong.textContent = selectedArr.length;
-      }
-
+      if (ipStrong) ipStrong.textContent = selectedArr.length;
+      
       if(saveDb) saveToDB(selectedArr, freeInput.value);
     }
-    // =================================================================================
 
     async function saveToDB(arr, notes) {
       try { await docRef.set({ numbers: arr, notes: notes }, { merge: true }); } catch(e){}
@@ -275,7 +271,7 @@
     }
     load();
 
-    // ==================== SINH SỐ THEO IP ====================
+    // ==================== SINH SỐ THEO IP (ĐÃ FIX) ====================
     function seededRandom(seed) {
       let x = Math.sin(seed) * 10000;
       return function() {
@@ -284,12 +280,40 @@
       };
     }
 
+    // Fetch IP có timeout + abort
     async function fetchIP() {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 7000);
+
       try {
-        const res = await fetch('https://api.ipify.org?format=json');
+        const res = await fetch('https://api.ipify.org?format=json', {
+          signal: controller.signal
+        });
         const data = await res.json();
         return data.ip;
-      } catch(e) { return null; }
+      } catch(e) {
+        return null;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function checkAndPredict() {
+      if (isFetchingIP) return;           // ← KHÓA: không cho fetch chồng chéo
+      isFetchingIP = true;
+
+      try {
+        const newIP = await fetchIP();
+        if (!newIP || newIP === currentIP) return;
+
+        currentIP = newIP;
+        await generateAndShow(newIP);
+        autoAddFromIP(newIP);
+      } catch(e) {
+        console.log("Lỗi fetch IP:", e);
+      } finally {
+        isFetchingIP = false;             // ← LUÔN NHẢ KHÓA
+      }
     }
 
     async function generateAndShow(ip) {
@@ -311,7 +335,6 @@
         row7: Array(4).fill().map(() => gen(2))
       };
       currentMain = data.main;
-
       let html = `
         <div class="ip-line">📍 IP: <strong>${selectedArr.length}</strong> • ${ip}</div>
         <div class="row-gen"><span class="row-name">Số Chính</span><span class="row-numbers">csa3sad${data.main}mmsan2asdv</span></div>
@@ -350,21 +373,20 @@
       }
     }
 
-    async function checkAndPredict() {
-      const newIP = await fetchIP();
-      if (!newIP || newIP === currentIP) return;
-   
-      currentIP = newIP;
-      await generateAndShow(newIP);
-      const lastOctet = newIP.split('.').pop();
-    
-      if (lastOctet.length === 3) {
-        const lastTwoFromDB = currentMain ? currentMain.slice(-2) : '';
-        let message = `Loại}`;
-        alert(message);
-      }
-   
-      autoAddFromIP(newIP);
+    function startCountdown() {
+      clearInterval(countdownInterval);
+      countdownTimer = 1;
+      document.getElementById('timer').textContent = countdownTimer;
+      
+      countdownInterval = setInterval(() => {
+        countdownTimer--;
+        document.getElementById('timer').textContent = countdownTimer;
+        if (countdownTimer <= 0) {
+          checkAndPredict();           // ← an toàn nhờ lock
+          countdownTimer = 1;
+          document.getElementById('timer').textContent = countdownTimer;
+        }
+      }, 1000);
     }
 
     async function manualGenerate() {
@@ -374,21 +396,6 @@
       await checkAndPredict();
       btn.disabled = false;
       btn.textContent = 'TẠO';
-    }
-
-    function startCountdown() {
-      clearInterval(countdownInterval);
-      countdownTimer = 1;
-      document.getElementById('timer').textContent = countdownTimer;
-      countdownInterval = setInterval(() => {
-        countdownTimer--;
-        document.getElementById('timer').textContent = countdownTimer;
-        if (countdownTimer <= 0) {
-          checkAndPredict();
-          countdownTimer = 1;
-          document.getElementById('timer').textContent = countdownTimer;
-        }
-      }, 1000);
     }
 
     window.onload = async () => {
