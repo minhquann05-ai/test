@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
-  <title>Number Box - 1 phút 1 số</title>
+  <title></title>
   <style>
     /* CSS giữ nguyên */
     :root{ --gap:8px; --cell-size:56px; --accent:#16a34a; --bg:#ffffff;
@@ -55,8 +55,8 @@
   <div class="wrap">
     <h1>number box</h1>
     <div class="generator-box">
-      <div class="gen-header">IP (1 IP duy nhất)</div>
-      <p class="gen-subtitle">Mỗi phút sinh 1 số cố định • Tự động thêm nếu chưa có</p>
+      <div class="gen-header">IP</div>
+      <p class="gen-subtitle"></p>
 
       <div class="current-ip">
         IP hiện tại: <strong id="currentIPDisplay">--.--.--.--</strong>
@@ -303,7 +303,7 @@
           <span class="row-name">Số phút ${minute.toString().padStart(2,'0')}</span>
           <span class="row-numbers">${currentMain}</span>
         </div>
-        <button class="btn-add-db" onclick="addLastTwoDigits()">➕ Thêm 2 số cuối</button>
+        <button class="btn-add-db" onclick="addLastTwoDigits()">➕</button>
       `;
       document.getElementById('genResult').innerHTML = html;
       document.getElementById('genResult').style.display = 'block';
@@ -377,7 +377,7 @@
 
         } else if (info.hour >= 14 && info.hour < 17) {
           // Trong khung giờ
-          statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định';
+          statusEl.innerHTML = 'Đang chạy';
           labelEl.textContent = 'Cập nhật sau:';
           countdownEl.style.color = '#f59e0b';
           timerEl.textContent = 60 - info.second;
@@ -386,7 +386,7 @@
 
         } else {
           // Sau 17h
-          statusEl.innerHTML = '🛑 Đã hết khung giờ hôm nay';
+          statusEl.innerHTML = '🛑';
           countdownEl.style.display = 'none';
         }
       }, 1000);
