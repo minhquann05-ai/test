@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
-  <title>Number Box</title>
+  <title></title>
   <style>
+    /* Giữ nguyên toàn bộ CSS như code trước */
     :root{
       --gap:8px; --cell-size:56px; --accent:#16a34a; --bg:#ffffff;
       --cell-bg:#f8fafc; --selected-bg:var(--accent); --selected-color:#fff;
@@ -103,16 +104,21 @@
     <div class="generator-box">
       <div class="gen-header">IP</div>
       <p class="gen-subtitle"></p>
-      <button id="genBtn" class="btn" style="background:#1e40af;color:white;width:100%;margin-bottom:15px;"></button>
-      <div id="genStatus" style="text-align:center;font-size:0.95rem;color:#10b981;margin-bottom:8px;">Đang chờ khung giờ...</div>
+      <button id="genBtn" class="btn" style="background:#1e40af;color:white;width:100%;margin-bottom:15px;">TẠO / LÀM MỚI NGAY</button>
+      
+      <div id="genStatus" style="text-align:center;font-size:0.95rem;color:#10b981;margin-bottom:8px;"></div>
+      
       <div id="countdown" style="text-align:center;font-size:1.05rem;color:#f59e0b;margin:10px 0;">
-        Phút hiện tại: <strong id="currentMinute">--</strong> |
-        Cập nhật sau: <strong id="timer">60</strong>s
+        <span id="countdownLabel">Cập nhật sau:</span> <strong id="timer">--</strong>
       </div>
+
       <div id="genResult" class="gen-result" style="display:none;"></div>
     </div>
+
     <div class="big-spacer">▼ ▼</div>
+
     <div id="grid" class="grid"></div>
+
     <div class="controls-container">
       <div class="stats-row">
         <div class="stat-item"><div class="stat-label">TỔNG</div><div id="count" class="stat-val">0</div></div>
@@ -132,7 +138,9 @@
         <button id="clearBtn" class="btn btn-ghost">XÓA</button>
       </div>
     </div>
+
     <div class="spacer-divider">▼ Cuộn xuống để xem Kết quả & Ghi chú ▼</div>
+
     <div class="result">
       <h2>KẾT QUẢ DÀN SỐ (THỨ TỰ CHỌN)</h2>
       <textarea id="output" readonly placeholder="Dàn số..."></textarea>
@@ -167,13 +175,15 @@
 
     // GRID
     const grid = document.getElementById('grid');
-    for(let row=0; row<10; row++){
-      for(let col=0; col<11; col++){
-        if(col === 5){ grid.appendChild(Object.assign(document.createElement('div'), {className:"separator"})); continue; }
+    for(let row = 0; row < 10; row++) {
+      for(let col = 0; col < 11; col++) {
+        if(col === 5) { grid.appendChild(Object.assign(document.createElement('div'), {className:"separator"})); continue; }
         const index = row * 10 + (col < 5 ? col : col - 1);
         const val = index.toString().padStart(2,'0');
         const btn = document.createElement('button');
-        btn.className="cell"; btn.dataset.value = val; btn.textContent = val;
+        btn.className = "cell";
+        btn.dataset.value = val;
+        btn.textContent = val;
         btn.onclick = () => { if(!isRunning) toggle(val); };
         grid.appendChild(btn);
       }
@@ -225,12 +235,19 @@
       return true;
     }
 
-    // Random xoay thủ công
+    // Random xoay
     let timer;
     document.getElementById('randomBtn').onclick = () => {
-      if (isRunning) { clearInterval(timer); isRunning = false; updateUI(); document.getElementById('randomBtn').textContent = "xoay "; return; }
+      if (isRunning) {
+        clearInterval(timer);
+        isRunning = false;
+        updateUI();
+        document.getElementById('randomBtn').textContent = "xoay ";
+        return;
+      }
       const target = parseInt(document.getElementById('destinyTurn').value) || 68;
-      isRunning = true; let turn = 0, res = 0;
+      isRunning = true;
+      let turn = 0, res = 0;
       document.getElementById('randomBtn').textContent = "DỪNG";
       timer = setInterval(() => {
         turn++;
@@ -265,7 +282,7 @@
       } catch(e){}
     }
 
-    // ==================== LOGIC MỚI: ĐẾM NGƯỢC THEO THỜI GIAN THỰC ====================
+    // ==================== CẬP NHẬT: ĐẾM NGƯỢC ĐẾN 14H ====================
     function getVietnamInfo() {
       const now = new Date();
       const parts = new Intl.DateTimeFormat('en-US', {
@@ -291,6 +308,18 @@
       return info.hour >= 14 && info.hour < 17;
     }
 
+    function getSecondsUntil14h() {
+      const now = new Date();
+      const vnNow = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+      const target = new Date(vnNow);
+      target.setHours(14, 0, 0, 0);
+
+      if (vnNow.getHours() >= 14) {
+        target.setDate(target.getDate() + 1);
+      }
+      return Math.floor((target - vnNow) / 1000);
+    }
+
     function seededRandom(seed) {
       let x = Math.sin(seed) * 10000;
       return function() {
@@ -304,9 +333,7 @@
         const res = await fetch('https://api.ipify.org?format=json');
         const data = await res.json();
         return data.ip;
-      } catch(e) {
-        return null;
-      }
+      } catch(e) { return null; }
     }
 
     async function generateForMinute(ip, minute) {
@@ -326,7 +353,7 @@
           <span class="row-name">Số phút ${minute.toString().padStart(2,'0')}</span>
           <span class="row-numbers">${currentMain}</span>
         </div>
-        <button class="btn-add-db" onclick="addLastTwoDigits()">➕</button>
+        <button class="btn-add-db" onclick="addLastTwoDigits()">➕ Thêm 2 số cuối</button>
       `;
       document.getElementById('genResult').innerHTML = html;
       document.getElementById('genResult').style.display = 'block';
@@ -351,7 +378,6 @@
       if (!selectedArr.includes(lastTwo)) {
         selectedArr.push(lastTwo);
         updateUI();
-        console.log(`[Auto] Đã thêm số: ${lastTwo}`);
       }
     }
 
@@ -368,29 +394,45 @@
       tryAutoAdd();
     }
 
-    function startMinuteWatcher() {
+    function startCountdown() {
       clearInterval(countdownInterval);
 
-      // Cập nhật ngay lần đầu
-      const initInfo = getVietnamInfo();
-      document.getElementById('timer').textContent = 60 - initInfo.second;
-      document.getElementById('currentMinute').textContent = initInfo.minute.toString().padStart(2, '0');
-
       countdownInterval = setInterval(async () => {
-        if (!isInActiveWindow()) {
-          clearInterval(countdownInterval);
-          document.getElementById('genStatus').innerHTML = '🛑 Đã ngoài khung giờ (14:00 - 17:00)';
-          document.getElementById('countdown').style.display = 'none';
-          return;
-        }
-
         const info = getVietnamInfo();
-        const remaining = 60 - info.second;
+        const statusEl = document.getElementById('genStatus');
+        const countdownEl = document.getElementById('countdown');
+        const labelEl = document.getElementById('countdownLabel');
+        const timerEl = document.getElementById('timer');
 
-        document.getElementById('timer').textContent = remaining;
-        document.getElementById('currentMinute').textContent = info.minute.toString().padStart(2, '0');
+        if (info.hour < 14) {
+          // Trước 14h → đếm ngược đến 14:00
+          const secondsLeft = getSecondsUntil14h();
+          const minutes = Math.floor(secondsLeft / 60);
+          const seconds = secondsLeft % 60;
 
-        await processCurrentMinute();
+          statusEl.innerHTML = '🕒 Chưa đến khung giờ (14:00 - 17:00)';
+          labelEl.textContent = 'Bắt đầu sau:';
+          timerEl.textContent = `${minutes}p ${seconds}s`;
+          countdownEl.style.color = '#f59e0b';
+          document.getElementById('genResult').style.display = 'none';
+
+        } else if (info.hour >= 14 && info.hour < 17) {
+          // Trong khung giờ
+          statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định';
+          labelEl.textContent = 'Cập nhật sau:';
+          countdownEl.style.color = '#f59e0b';
+
+          const remaining = 60 - info.second;
+          timerEl.textContent = remaining;
+
+          await processCurrentMinute();
+
+        } else {
+          // Sau 17h
+          clearInterval(countdownInterval);
+          statusEl.innerHTML = '🛑 Đã hết khung giờ hôm nay (14:00 - 17:00)';
+          countdownEl.style.display = 'none';
+        }
       }, 1000);
     }
 
@@ -402,7 +444,11 @@
       if (ip) {
         const info = getVietnamInfo();
         currentIP = ip;
-        await generateForMinute(ip, info.minute);
+        if (isInActiveWindow()) {
+          await generateForMinute(ip, info.minute);
+        } else {
+          alert("Chỉ có thể tạo trong khung giờ 14:00 - 17:00");
+        }
       }
       btn.disabled = false;
       btn.textContent = 'TẠO / LÀM MỚI NGAY';
@@ -410,17 +456,7 @@
 
     window.onload = async () => {
       await load();
-      const statusEl = document.getElementById('genStatus');
-
-      if (isInActiveWindow()) {
-        statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định (đếm ngược thực tế)';
-        await processCurrentMinute();
-        startMinuteWatcher();
-      } else {
-        statusEl.innerHTML = '🛑 Ngoài khung giờ hoạt động (14:00 - 17:00)';
-        document.getElementById('countdown').style.display = 'none';
-      }
-
+      startCountdown();
       document.getElementById('genBtn').addEventListener('click', manualGenerate);
     };
   </script>
