@@ -3,70 +3,36 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
-  <title></title>
+  <title>Number Box - 1 phút 1 số</title>
   <style>
-    /* Giữ nguyên CSS */
-    :root{
-      --gap:8px; --cell-size:56px; --accent:#16a34a; --bg:#ffffff;
+    /* CSS giữ nguyên */
+    :root{ --gap:8px; --cell-size:56px; --accent:#16a34a; --bg:#ffffff;
       --cell-bg:#f8fafc; --selected-bg:var(--accent); --selected-color:#fff;
-      --separator-width: 20px;
-    }
-    body{ margin:0; background:var(--bg); font-family:Inter, system-ui, sans-serif; padding: 20px; }
+      --separator-width: 20px; }
+    body{ margin:0; background:var(--bg); font-family:Inter, system-ui, sans-serif; padding:20px; }
     .wrap{ max-width:800px; margin:0 auto; padding:10px; }
-    h1{ margin:0 0 15px; font-size:20px; color: #14532d; text-align: center; text-transform: uppercase; }
-    .grid{
-      display:grid;
-      grid-template-columns: repeat(5, 1fr) var(--separator-width) repeat(5, 1fr);
-      gap:var(--gap);
-      margin-top: 80px;
-    }
+    h1{ margin:0 0 15px; font-size:20px; color:#14532d; text-align:center; text-transform:uppercase; }
+    .grid{ display:grid; grid-template-columns: repeat(5,1fr) var(--separator-width) repeat(5,1fr); gap:var(--gap); margin-top:80px; }
     .separator{ position:relative; width:100%; height:100%; }
     .separator::after{ content:""; position:absolute; top:0; bottom:0; left:50%; width:1px; background:#e2e8f0; transform:translateX(-50%); }
-    .cell{ height:var(--cell-size); display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--cell-bg); cursor:pointer; font-weight:600; border:1px solid #e2e8f0; font-size: 16px; transition: 0.1s; outline: none; }
-    .cell.selected{ background:var(--selected-bg); color:var(--selected-color); border-color: var(--accent); }
-    .controls-container {
-      background: #f1f5f9;
-      padding: 15px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-    }
-    .stats-row {
-      display: flex;
-      justify-content: space-around;
-      margin-bottom: 15px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed #cbd5e1;
-    }
-    .stat-item { text-align: center; }
-    .stat-label { font-size: 11px; font-weight: bold; color: #64748b; margin-bottom: 2px; }
-    .stat-val { font-size: 18px; font-weight: 800; color: #1e293b; font-family: monospace; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
-    .input-group { display: flex; align-items: center; gap: 5px; background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
-    .input-group label { font-size: 11px; font-weight: bold; color: #1e40af; }
-    .input-group input { width: 45px; border: none; font-weight: 800; text-align: center; color: #1e40af; font-size: 16px; outline: none; }
-    button.btn{ padding: 12px 16px; border-radius:8px; border:0; cursor:pointer; font-weight:700; font-size: 13px; transition: 0.2s; }
-    .btn-random{ background: #16a34a; color: white; flex-grow: 1; min-width: 120px; }
-    .btn-random.running { background: #ef4444; }
-    .btn-ghost{ background:#fff; border:1px solid #cbd5e1; color: #334155; }
-    .btn-f5 { background: #64748b; color: white; }
-    .spacer-divider {
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #94a3b8;
-      font-weight: bold;
-      font-style: italic;
-      text-align: center;
-      margin: 60px 0;
-    }
-    .generator-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 30px;
-    }
+    .cell{ height:var(--cell-size); display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--cell-bg); cursor:pointer; font-weight:600; border:1px solid #e2e8f0; font-size:16px; transition:0.1s; }
+    .cell.selected{ background:var(--selected-bg); color:var(--selected-color); border-color:var(--accent); }
+    .controls-container { background:#f1f5f9; padding:15px; border-radius:12px; border:1px solid #cbd5e1; }
+    .stats-row { display:flex; justify-content:space-around; margin-bottom:15px; padding-bottom:10px; border-bottom:1px dashed #cbd5e1; }
+    .stat-item { text-align:center; }
+    .stat-label { font-size:11px; font-weight:bold; color:#64748b; margin-bottom:2px; }
+    .stat-val { font-size:18px; font-weight:800; color:#1e293b; font-family:monospace; }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center; }
+    .input-group { display:flex; align-items:center; gap:5px; background:#fff; padding:6px 12px; border-radius:8px; border:1px solid #cbd5e1; }
+    .input-group label { font-size:11px; font-weight:bold; color:#1e40af; }
+    .input-group input { width:45px; border:none; font-weight:800; text-align:center; color:#1e40af; font-size:16px; outline:none; }
+    button.btn { padding:12px 16px; border-radius:8px; border:0; cursor:pointer; font-weight:700; font-size:13px; transition:0.2s; }
+    .btn-random { background:#16a34a; color:white; flex-grow:1; min-width:120px; }
+    .btn-random.running { background:#ef4444; }
+    .btn-ghost { background:#fff; border:1px solid #cbd5e1; color:#334155; }
+    .btn-f5 { background:#64748b; color:white; }
+    .spacer-divider { height:100vh; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-weight:bold; font-style:italic; text-align:center; margin:60px 0; }
+    .generator-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:30px; }
     .gen-header { text-align:center; font-size:1.1rem; color:#1e40af; margin-bottom:8px; }
     .gen-subtitle { text-align:center; font-size:0.95rem; color:#64748b; margin-bottom:15px; }
     .gen-result { background:#fff; border-radius:10px; padding:20px; border:1px solid #e2e8f0; }
@@ -75,50 +41,23 @@
     .row-name { font-weight:500; color:#334155; width:110px; }
     .row-numbers { font-size:1.5rem; font-weight:600; letter-spacing:4px; color:#1e40af; }
     .btn-add-db { background:#16a34a; color:white; border:none; padding:10px 20px; border-radius:30px; cursor:pointer; font-weight:600; margin:15px auto 0; display:block; }
-    .result { margin-top: 20px; }
-    .result h2 { font-size: 16px; color: #475569; margin-bottom: 10px; border-left: 4px solid #16a34a; padding-left: 10px; }
-    textarea {
-      width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1;
-      font-family: monospace; font-size: 14px; background: #fafafa; line-height: 1.6;
-      box-sizing: border-box; margin-bottom: 10px;
-    }
-    .custom-notes { background: #fffbeb !important; border: 1px solid #fcd34d !important; height: 180px; }
-    .btn-copy-notes { background: #f59e0b; color: white; width: 100%; margin-bottom: 100px; }
-    .big-spacer {
-      height: 55vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #94a3b8;
-      font-size: 1.3rem;
-      font-weight: bold;
-      font-style: italic;
-      text-align: center;
-      margin: 20px 0;
-    }
-    .current-ip {
-      text-align: center;
-      background: #f1f5f9;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      font-size: 0.95rem;
-      color: #334155;
-    }
-    .current-ip strong {
-      color: #1e40af;
-      font-size: 1rem;
-    }
+    .result { margin-top:20px; }
+    .result h2 { font-size:16px; color:#475569; margin-bottom:10px; border-left:4px solid #16a34a; padding-left:10px; }
+    textarea { width:100%; padding:12px; border-radius:8px; border:1px solid #cbd5e1; font-family:monospace; font-size:14px; background:#fafafa; line-height:1.6; box-sizing:border-box; margin-bottom:10px; }
+    .custom-notes { background:#fffbeb !important; border:1px solid #fcd34d !important; height:180px; }
+    .btn-copy-notes { background:#f59e0b; color:white; width:100%; margin-bottom:100px; }
+    .big-spacer { height:55vh; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:1.3rem; font-weight:bold; font-style:italic; text-align:center; margin:20px 0; }
+    .current-ip { text-align:center; background:#f1f5f9; padding:8px 12px; border-radius:8px; margin-bottom:12px; font-size:0.95rem; color:#334155; }
+    .current-ip strong { color:#1e40af; font-size:1rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>number box</h1>
     <div class="generator-box">
-      <div class="gen-header">IP</div>
-      <p class="gen-subtitle"></p>
+      <div class="gen-header">IP (1 IP duy nhất)</div>
+      <p class="gen-subtitle">Mỗi phút sinh 1 số cố định • Tự động thêm nếu chưa có</p>
 
-      <!-- IP HIỂN THỊ NGAY TỪ ĐẦU -->
       <div class="current-ip">
         IP hiện tại: <strong id="currentIPDisplay">--.--.--.--</strong>
       </div>
@@ -135,11 +74,9 @@
     </div>
 
     <div class="big-spacer">▼ ▼</div>
-
     <div id="grid" class="grid"></div>
 
     <div class="controls-container">
-      <!-- Giữ nguyên phần controls -->
       <div class="stats-row">
         <div class="stat-item"><div class="stat-label">TỔNG</div><div id="count" class="stat-val">0</div></div>
         <div class="stat-item"><div class="stat-label">NHỎ</div><div id="lowCount" class="stat-val">0</div></div>
@@ -195,13 +132,13 @@
 
     // GRID
     const grid = document.getElementById('grid');
-    for(let row = 0; row < 10; row++) {
-      for(let col = 0; col < 11; col++) {
+    for(let row=0; row<10; row++){
+      for(let col=0; col<11; col++){
         if(col === 5){ grid.appendChild(Object.assign(document.createElement('div'), {className:"separator"})); continue; }
         const index = row * 10 + (col < 5 ? col : col - 1);
         const val = index.toString().padStart(2,'0');
         const btn = document.createElement('button');
-        btn.className = "cell"; btn.dataset.value = val; btn.textContent = val;
+        btn.className="cell"; btn.dataset.value = val; btn.textContent = val;
         btn.onclick = () => { if(!isRunning) toggle(val); };
         grid.appendChild(btn);
       }
@@ -292,7 +229,6 @@
       } catch(e){}
     }
 
-    // ==================== HIỂN THỊ IP + ĐẾM NGƯỢC ĐẾN 14H ====================
     function getVietnamInfo() {
       const now = new Date();
       const parts = new Intl.DateTimeFormat('en-US', {
@@ -335,16 +271,11 @@
       } catch(e) { return null; }
     }
 
-    // Hiển thị IP ngay từ đầu
     async function showCurrentIP() {
       const ip = await fetchIP();
       currentIP = ip;
       const display = document.getElementById('currentIPDisplay');
-      if (ip && display) {
-        display.textContent = ip;
-      } else {
-        display.textContent = "Không lấy được IP";
-      }
+      if (display) display.textContent = ip || "Không lấy được IP";
     }
 
     function seededRandom(seed) {
@@ -408,8 +339,11 @@
 
       const ip = await fetchIP();
       if (!ip) return;
-      currentIP = ip;
-      document.getElementById('currentIPDisplay').textContent = ip; // cập nhật lại IP
+
+      if (ip !== currentIP) {
+        currentIP = ip;
+        document.getElementById('currentIPDisplay').textContent = ip;
+      }
 
       await generateForMinute(ip, currentMin);
       tryAutoAdd();
@@ -425,29 +359,33 @@
         const labelEl = document.getElementById('countdownLabel');
         const timerEl = document.getElementById('timer');
 
-        if (info.hour < 14) {
-          const secondsLeft = getSecondsUntil14h();
-          const minutes = Math.floor(secondsLeft / 60);
-          const seconds = secondsLeft % 60;
+        // === KIỂM TRA IP LIÊN TỤC (MỌI KHUNG GIỜ) ===
+        const newIP = await fetchIP();
+        if (newIP && newIP !== currentIP) {
+          currentIP = newIP;
+          document.getElementById('currentIPDisplay').textContent = newIP;
+        }
 
+        if (info.hour < 14) {
+          // Trước 14h
+          const sec = getSecondsUntil14h();
           statusEl.innerHTML = '🕒 Chưa đến khung giờ (14:00 - 17:00)';
           labelEl.textContent = 'Bắt đầu sau:';
-          timerEl.textContent = `${minutes}p ${seconds}s`;
+          timerEl.textContent = `${Math.floor(sec/60)}p ${sec % 60}s`;
           countdownEl.style.color = '#f59e0b';
           document.getElementById('genResult').style.display = 'none';
 
         } else if (info.hour >= 14 && info.hour < 17) {
-          statusEl.innerHTML = 'Đang chạy';
+          // Trong khung giờ
+          statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định';
           labelEl.textContent = 'Cập nhật sau:';
           countdownEl.style.color = '#f59e0b';
-
-          const remaining = 60 - info.second;
-          timerEl.textContent = remaining;
+          timerEl.textContent = 60 - info.second;
 
           await processCurrentMinute();
 
         } else {
-          clearInterval(countdownInterval);
+          // Sau 17h
           statusEl.innerHTML = '🛑 Đã hết khung giờ hôm nay';
           countdownEl.style.display = 'none';
         }
@@ -458,12 +396,10 @@
       const btn = document.getElementById('genBtn');
       btn.disabled = true;
       btn.textContent = 'Đang tạo...';
-
       const ip = await fetchIP();
       if (ip) {
         currentIP = ip;
         document.getElementById('currentIPDisplay').textContent = ip;
-
         if (isInActiveWindow()) {
           const info = getVietnamInfo();
           await generateForMinute(ip, info.minute);
@@ -477,7 +413,7 @@
 
     window.onload = async () => {
       await load();
-      await showCurrentIP();           // ← Hiển thị IP ngay khi load
+      await showCurrentIP();
       startCountdown();
       document.getElementById('genBtn').addEventListener('click', manualGenerate);
     };
