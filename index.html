@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
   <title></title>
   <style>
-    /* CSS giữ nguyên */
     :root{ --gap:8px; --cell-size:56px; --accent:#16a34a; --bg:#ffffff;
       --cell-bg:#f8fafc; --selected-bg:var(--accent); --selected-color:#fff;
       --separator-width: 20px; }
@@ -130,7 +129,7 @@
     let countdownInterval = null;
     let lastProcessedMinute = -1;
 
-    // GRID
+    // GRID (giữ nguyên)
     const grid = document.getElementById('grid');
     for(let row=0; row<10; row++){
       for(let col=0; col<11; col++){
@@ -274,8 +273,7 @@
     async function showCurrentIP() {
       const ip = await fetchIP();
       currentIP = ip;
-      const display = document.getElementById('currentIPDisplay');
-      if (display) display.textContent = ip || "Không lấy được IP";
+      document.getElementById('currentIPDisplay').textContent = ip || "Không lấy được IP";
     }
 
     function seededRandom(seed) {
@@ -286,9 +284,12 @@
       };
     }
 
-    async function generateForMinute(ip, minute) {
+    // ====================== ĐÃ SỬA: THÊM GIỜ VÀO SEED ======================
+    async function generateForMinute(ip, hour, minute) {
       const info = getVietnamInfo();
-      const seedString = info.dateStr + ip + minute.toString().padStart(2, '0');
+      const seedString = info.dateStr + ip + 
+                        hour.toString().padStart(2, '0') + 
+                        minute.toString().padStart(2, '0');
       let seed = 0;
       for (let i = 0; i < seedString.length; i++) {
         seed += seedString.charCodeAt(i) * (i + 1);
@@ -300,10 +301,10 @@
       let html = `
         <div class="ip-line">📍 IP: <strong>${ip}</strong></div>
         <div class="row-gen">
-          <span class="row-name">Số phút ${minute.toString().padStart(2,'0')}</span>
+          <span class="row-name">Số ${hour.toString().padStart(2,'0')}:${minute.toString().padStart(2,'0')}</span>
           <span class="row-numbers">${currentMain}</span>
         </div>
-        <button class="btn-add-db" onclick="addLastTwoDigits()">➕</button>
+        <button class="btn-add-db" onclick="addLastTwoDigits()">➕ Thêm 2 số cuối</button>
       `;
       document.getElementById('genResult').innerHTML = html;
       document.getElementById('genResult').style.display = 'block';
@@ -345,7 +346,7 @@
         document.getElementById('currentIPDisplay').textContent = ip;
       }
 
-      await generateForMinute(ip, currentMin);
+      await generateForMinute(ip, info.hour, currentMin);
       tryAutoAdd();
     }
 
@@ -359,7 +360,6 @@
         const labelEl = document.getElementById('countdownLabel');
         const timerEl = document.getElementById('timer');
 
-        // === KIỂM TRA IP LIÊN TỤC (MỌI KHUNG GIỜ) ===
         const newIP = await fetchIP();
         if (newIP && newIP !== currentIP) {
           currentIP = newIP;
@@ -367,7 +367,6 @@
         }
 
         if (info.hour < 14) {
-          // Trước 14h
           const sec = getSecondsUntil14h();
           statusEl.innerHTML = '🕒 Chưa đến khung giờ (14:00 - 17:00)';
           labelEl.textContent = 'Bắt đầu sau:';
@@ -376,8 +375,7 @@
           document.getElementById('genResult').style.display = 'none';
 
         } else if (info.hour >= 14 && info.hour < 17) {
-          // Trong khung giờ
-          statusEl.innerHTML = 'Đang chạy';
+          statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định';
           labelEl.textContent = 'Cập nhật sau:';
           countdownEl.style.color = '#f59e0b';
           timerEl.textContent = 60 - info.second;
@@ -385,7 +383,6 @@
           await processCurrentMinute();
 
         } else {
-          // Sau 17h
           statusEl.innerHTML = '🛑';
           countdownEl.style.display = 'none';
         }
@@ -402,7 +399,7 @@
         document.getElementById('currentIPDisplay').textContent = ip;
         if (isInActiveWindow()) {
           const info = getVietnamInfo();
-          await generateForMinute(ip, info.minute);
+          await generateForMinute(ip, info.hour, info.minute);
         } else {
           alert("Chỉ có thể tạo trong khung giờ 14:00 - 17:00");
         }
