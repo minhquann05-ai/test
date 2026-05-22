@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
-  <title>My App</title>
+  <title>Number Box</title>
   <style>
     :root{
       --gap:8px; --cell-size:56px; --accent:#16a34a; --bg:#ffffff;
@@ -102,21 +102,16 @@
     <h1>number box</h1>
     <div class="generator-box">
       <div class="gen-header">IP</div>
-      <p class="gen-subtitle"> địa chỉ IP • IP octet</p>
-  
-      <button id="genBtn" class="btn" style="background:#1e40af;color:white;width:100%;margin-bottom:15px;">TẠO / LÀM MỚI BỘ SỐ</button>
-  
-      <div id="genStatus" style="text-align:center;font-size:0.9rem;color:#10b981;margin-bottom:8px;">Đang theo dõi IP...</div>
-  
-      <div id="countdown" style="text-align:center;font-size:1.1rem;color:#f59e0b;margin:12px 0;">
-        Kiểm tra IP sau: <strong id="timer">1</strong>s
+      <p class="gen-subtitle"></p>
+      <button id="genBtn" class="btn" style="background:#1e40af;color:white;width:100%;margin-bottom:15px;"></button>
+      <div id="genStatus" style="text-align:center;font-size:0.95rem;color:#10b981;margin-bottom:8px;">Đang chờ khung giờ...</div>
+      <div id="countdown" style="text-align:center;font-size:1.05rem;color:#f59e0b;margin:10px 0;">
+        Phút hiện tại: <strong id="currentMinute">--</strong> |
+        Cập nhật sau: <strong id="timer">60</strong>s
       </div>
-  
       <div id="genResult" class="gen-result" style="display:none;"></div>
     </div>
-    <div class="big-spacer">
-      ▼ ▼
-    </div>
+    <div class="big-spacer">▼ ▼</div>
     <div id="grid" class="grid"></div>
     <div class="controls-container">
       <div class="stats-row">
@@ -141,7 +136,6 @@
     <div class="result">
       <h2>KẾT QUẢ DÀN SỐ (THỨ TỰ CHỌN)</h2>
       <textarea id="output" readonly placeholder="Dàn số..."></textarea>
- 
       <h2>GHI CHÚ / PROXY (ĐỒNG BỘ)</h2>
       <textarea id="freeInput" class="custom-notes" placeholder="Nhập bất cứ thứ gì..."></textarea>
       <button id="copyNotesBtn" class="btn btn-copy-notes">SAO CHÉP GHI CHÚ</button>
@@ -162,15 +156,14 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const docRef = db.collection("selected_numbers").doc('my_grid_data_v1');
-    
+
     let selectedArr = [];
     let isRunning = false;
     const freeInput = document.getElementById('freeInput');
     let currentIP = null;
     let currentMain = "";
-    let countdownTimer = 1;
     let countdownInterval = null;
-    let isFetchingIP = false;
+    let lastProcessedMinute = -1;
 
     // GRID
     const grid = document.getElementById('grid');
@@ -185,6 +178,7 @@
         grid.appendChild(btn);
       }
     }
+
     function toggle(v) {
       const idx = selectedArr.indexOf(v);
       if (idx > -1) selectedArr.splice(idx, 1);
@@ -192,12 +186,13 @@
       updateUI();
     }
 
-    function updateUI(saveDb=true){
+    function updateUI(saveDb = true) {
       document.getElementById('count').textContent = selectedArr.length;
       let low = 0, high = 0;
-      selectedArr.forEach(n => { if(parseInt(n) < 50) low++; else high++; });
+      selectedArr.forEach(n => { if (parseInt(n) < 50) low++; else high++; });
       document.getElementById('lowCount').textContent = low;
       document.getElementById('highCount').textContent = high;
+
       let displayLines = [];
       const labels = ["0x","1x","2x","3x","4x","5x","6x","7x","8x"];
       const limits = [9, 19, 29, 39, 49, 59, 69, 79, 89];
@@ -206,12 +201,11 @@
         displayLines.push(`${labels[i]}: ${items.join(', ')}`);
       }
       document.getElementById('output').value = displayLines.join('\n\n');
-      document.querySelectorAll('.cell').forEach(c => c.classList.toggle('selected', selectedArr.includes(c.dataset.value)));
-      
-      const ipStrong = document.querySelector('#genResult .ip-line strong');
-      if (ipStrong) ipStrong.textContent = selectedArr.length;
-      
-      if(saveDb) saveToDB(selectedArr, freeInput.value);
+
+      document.querySelectorAll('.cell').forEach(c =>
+        c.classList.toggle('selected', selectedArr.includes(c.dataset.value))
+      );
+      if (saveDb) saveToDB(selectedArr, freeInput.value);
     }
 
     async function saveToDB(arr, notes) {
@@ -225,15 +219,16 @@
     };
 
     function checkValid(batch) {
-      let h={0:0,1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0}, t={0:0,1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
-      for(let n of batch){ h[n[0]]++; t[n[1]]++; }
-      for(let i=0;i<=9;i++) if(h[i]<6 || t[i]<6) return false;
+      let h = {0:0,1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0}, t = {0:0,1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+      for (let n of batch) { h[n[0]]++; t[n[1]]++; }
+      for (let i = 0; i <= 9; i++) if (h[i] < 6 || t[i] < 6) return false;
       return true;
     }
 
+    // Random xoay thủ công
     let timer;
     document.getElementById('randomBtn').onclick = () => {
-      if(isRunning){ clearInterval(timer); isRunning=false; updateUI(); document.getElementById('randomBtn').textContent="xoay "; return; }
+      if (isRunning) { clearInterval(timer); isRunning = false; updateUI(); document.getElementById('randomBtn').textContent = "xoay "; return; }
       const target = parseInt(document.getElementById('destinyTurn').value) || 68;
       isRunning = true; let turn = 0, res = 0;
       document.getElementById('randomBtn').textContent = "DỪNG";
@@ -245,23 +240,23 @@
         const ok = checkValid(selectedArr);
         document.getElementById('turnDisplay').textContent = turn;
         document.getElementById('resetCount').textContent = res;
-        if(turn < target && ok){ res++; turn=0; }
-        else if(turn === target){
-          if(ok){ clearInterval(timer); isRunning=false; document.getElementById('randomBtn').textContent="xoay "; updateUI(true); }
-          else { res++; turn=0; }
+        if (turn < target && ok) { res++; turn = 0; }
+        else if (turn === target) {
+          if (ok) { clearInterval(timer); isRunning = false; document.getElementById('randomBtn').textContent = "xoay "; updateUI(true); }
+          else { res++; turn = 0; }
         }
       }, 20);
     };
 
     document.getElementById('f5Btn').onclick = () => location.reload();
-    document.getElementById('copyBtn').onclick = () => { navigator.clipboard.writeText(document.getElementById('output').value); alert("Copy dàn số!"); };
-    document.getElementById('copyNotesBtn').onclick = () => { navigator.clipboard.writeText(freeInput.value); alert("Copy ghi chú!"); };
-    document.getElementById('clearBtn').onclick = () => { selectedArr = []; updateUI(); document.getElementById('resetCount').textContent = "0"; document.getElementById('turnDisplay').textContent = "0"; };
+    document.getElementById('copyBtn').onclick = () => { navigator.clipboard.writeText(document.getElementById('output').value); };
+    document.getElementById('copyNotesBtn').onclick = () => { navigator.clipboard.writeText(freeInput.value); };
+    document.getElementById('clearBtn').onclick = () => { selectedArr = []; updateUI(); };
 
-    async function load(){
+    async function load() {
       try {
         const doc = await docRef.get();
-        if(doc.exists){
+        if (doc.exists) {
           const data = doc.data();
           selectedArr = data.numbers || [];
           freeInput.value = data.notes || "";
@@ -269,9 +264,33 @@
         }
       } catch(e){}
     }
-    load();
 
-    // ==================== SINH SỐ THEO IP (ĐÃ FIX + KHÔI PHỤC THÔNG BÁO LOẠI) ====================
+    // ==================== LOGIC MỚI: ĐẾM NGƯỢC THEO THỜI GIAN THỰC ====================
+    function getVietnamInfo() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).formatToParts(now);
+      let info = { year:'', month:'', day:'', hour:0, minute:0, second:0 };
+      parts.forEach(p => {
+        if (p.type === 'year') info.year = p.value;
+        if (p.type === 'month') info.month = p.value;
+        if (p.type === 'day') info.day = p.value;
+        if (p.type === 'hour') info.hour = parseInt(p.value);
+        if (p.type === 'minute') info.minute = parseInt(p.value);
+        if (p.type === 'second') info.second = parseInt(p.value);
+      });
+      info.dateStr = info.year + info.month + info.day;
+      return info;
+    }
+
+    function isInActiveWindow() {
+      const info = getVietnamInfo();
+      return info.hour >= 14 && info.hour < 17;
+    }
+
     function seededRandom(seed) {
       let x = Math.sin(seed) * 10000;
       return function() {
@@ -281,115 +300,97 @@
     }
 
     async function fetchIP() {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 7000);
       try {
-        const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+        const res = await fetch('https://api.ipify.org?format=json');
         const data = await res.json();
         return data.ip;
       } catch(e) {
         return null;
-      } finally {
-        clearTimeout(timeout);
       }
     }
 
-    async function checkAndPredict() {
-      if (isFetchingIP) return;
-      isFetchingIP = true;
-
-      try {
-        const newIP = await fetchIP();
-        if (!newIP || newIP === currentIP) return;
-
-        currentIP = newIP;
-        await generateAndShow(newIP);
-
-        const lastOctet = newIP.split('.').pop();
-
-        // ← DÒNG THÔNG BÁO "LOẠI" KHI IP 3 SỐ (đã khôi phục)
-        if (lastOctet.length === 3) {
-          alert(`LOẠI`);
-        } else {
-          autoAddFromIP(newIP);
-        }
-      } catch(e) {
-        console.log("Lỗi fetch IP:", e);
-      } finally {
-        isFetchingIP = false;
-      }
-    }
-
-    async function generateAndShow(ip) {
-      const today = new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-      const dateStr = today.split('/').reverse().join('');
-      const seedString = dateStr + ip;
+    async function generateForMinute(ip, minute) {
+      const info = getVietnamInfo();
+      const seedString = info.dateStr + ip + minute.toString().padStart(2, '0');
       let seed = 0;
       for (let i = 0; i < seedString.length; i++) {
         seed += seedString.charCodeAt(i) * (i + 1);
       }
       const random = seededRandom(seed);
       const gen = (len) => String(Math.floor(random() * Math.pow(10, len))).padStart(len, '0');
-      const data = {
-        main: gen(5), row1: gen(5), row2: [gen(5), gen(5)],
-        row3: Array(6).fill().map(() => gen(5)),
-        row4: Array(7).fill().map(() => gen(4)),
-        row5: gen(4),
-        row6: Array(3).fill().map(() => gen(3)),
-        row7: Array(4).fill().map(() => gen(2))
-      };
-      currentMain = data.main;
+      currentMain = gen(5);
+
       let html = `
-        <div class="ip-line">📍 IP: <strong>${selectedArr.length}</strong> • ${ip}</div>
-        <div class="row-gen"><span class="row-name">Số Chính</span><span class="row-numbers">csa3sad${data.main}mmsan2asdv</span></div>
+        <div class="ip-line">📍 IP: <strong>${ip}</strong></div>
+        <div class="row-gen">
+          <span class="row-name">Số phút ${minute.toString().padStart(2,'0')}</span>
+          <span class="row-numbers">${currentMain}</span>
+        </div>
         <button class="btn-add-db" onclick="addLastTwoDigits()">➕</button>
       `;
       document.getElementById('genResult').innerHTML = html;
       document.getElementById('genResult').style.display = 'block';
+      document.getElementById('currentMinute').textContent = minute.toString().padStart(2, '0');
     }
 
     window.addLastTwoDigits = function() {
       if (!currentMain) return;
       const lastTwo = currentMain.slice(-2);
       if (selectedArr.includes(lastTwo)) {
-        alert(`đã tồn tại`);
+        alert(`Đã tồn tại: ${lastTwo}`);
       } else {
         selectedArr.push(lastTwo);
         updateUI();
-        alert(`Đã thêm`);
+        alert(`Đã thêm: ${lastTwo}`);
       }
     };
 
-    function autoAddFromIP(ip) {
-      const lastOctet = ip.split('.').pop();
-      const len = lastOctet.length;
-      if (len === 1 || len === 2) {
-        const lastTwoFromDB = currentMain ? currentMain.slice(-2) : '';
-        if (lastTwoFromDB) {
-          if (selectedArr.includes(lastTwoFromDB)) {
-            alert(`đã tồn tại`);
-          } else {
-            selectedArr.push(lastTwoFromDB);
-            updateUI();
-            alert(`đã thêm`);
-          }
-        }
+    function tryAutoAdd() {
+      if (!currentMain) return;
+      const lastTwo = currentMain.slice(-2);
+      if (!selectedArr.includes(lastTwo)) {
+        selectedArr.push(lastTwo);
+        updateUI();
+        console.log(`[Auto] Đã thêm số: ${lastTwo}`);
       }
     }
 
-    function startCountdown() {
+    async function processCurrentMinute() {
+      if (!isInActiveWindow()) return;
+      const info = getVietnamInfo();
+      const currentMin = info.minute;
+      if (currentMin === lastProcessedMinute) return;
+      lastProcessedMinute = currentMin;
+      const ip = await fetchIP();
+      if (!ip) return;
+      currentIP = ip;
+      await generateForMinute(ip, currentMin);
+      tryAutoAdd();
+    }
+
+    function startMinuteWatcher() {
       clearInterval(countdownInterval);
-      countdownTimer = 1;
-      document.getElementById('timer').textContent = countdownTimer;
-      
-      countdownInterval = setInterval(() => {
-        countdownTimer--;
-        document.getElementById('timer').textContent = countdownTimer;
-        if (countdownTimer <= 0) {
-          checkAndPredict();
-          countdownTimer = 1;
-          document.getElementById('timer').textContent = countdownTimer;
+
+      // Cập nhật ngay lần đầu
+      const initInfo = getVietnamInfo();
+      document.getElementById('timer').textContent = 60 - initInfo.second;
+      document.getElementById('currentMinute').textContent = initInfo.minute.toString().padStart(2, '0');
+
+      countdownInterval = setInterval(async () => {
+        if (!isInActiveWindow()) {
+          clearInterval(countdownInterval);
+          document.getElementById('genStatus').innerHTML = '🛑 Đã ngoài khung giờ (14:00 - 17:00)';
+          document.getElementById('countdown').style.display = 'none';
+          return;
         }
+
+        const info = getVietnamInfo();
+        const remaining = 60 - info.second;
+
+        document.getElementById('timer').textContent = remaining;
+        document.getElementById('currentMinute').textContent = info.minute.toString().padStart(2, '0');
+
+        await processCurrentMinute();
       }, 1000);
     }
 
@@ -397,14 +398,29 @@
       const btn = document.getElementById('genBtn');
       btn.disabled = true;
       btn.textContent = 'Đang tạo...';
-      await checkAndPredict();
+      const ip = await fetchIP();
+      if (ip) {
+        const info = getVietnamInfo();
+        currentIP = ip;
+        await generateForMinute(ip, info.minute);
+      }
       btn.disabled = false;
-      btn.textContent = 'TẠO';
+      btn.textContent = 'TẠO / LÀM MỚI NGAY';
     }
 
     window.onload = async () => {
-      await checkAndPredict();
-      startCountdown();
+      await load();
+      const statusEl = document.getElementById('genStatus');
+
+      if (isInActiveWindow()) {
+        statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định (đếm ngược thực tế)';
+        await processCurrentMinute();
+        startMinuteWatcher();
+      } else {
+        statusEl.innerHTML = '🛑 Ngoài khung giờ hoạt động (14:00 - 17:00)';
+        document.getElementById('countdown').style.display = 'none';
+      }
+
       document.getElementById('genBtn').addEventListener('click', manualGenerate);
     };
   </script>
