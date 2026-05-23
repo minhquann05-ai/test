@@ -250,15 +250,15 @@
 
     function isInActiveWindow() {
       const info = getVietnamInfo();
-      return info.hour >= 14 && info.hour < 17;
+      return info.hour >= 09 && info.hour < 11;
     }
 
     function getSecondsUntil14h() {
       const now = new Date();
       const vnNow = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
       const target = new Date(vnNow);
-      target.setHours(14, 0, 0, 0);
-      if (vnNow.getHours() >= 14) target.setDate(target.getDate() + 1);
+      target.setHours(09, 0, 0, 0);
+      if (vnNow.getHours() >= 09) target.setDate(target.getDate() + 1);
       return Math.floor((target - vnNow) / 1000);
     }
 
@@ -376,14 +376,14 @@
           document.getElementById('currentIPDisplay').textContent = newIP;
         }
 
-        if (info.hour < 14) {
+        if (info.hour < 09) {
           const sec = getSecondsUntil14h();
           statusEl.innerHTML = '🕒 Chưa đến khung giờ (14:00 - 17:00)';
           labelEl.textContent = 'Bắt đầu sau:';
           timerEl.textContent = `${Math.floor(sec/60)}p ${sec % 60}s`;
           countdownEl.style.color = '#f59e0b';
           document.getElementById('genResult').style.display = 'none';
-        } else if (info.hour >= 14 && info.hour < 17) {
+        } else if (info.hour >= 09 && info.hour < 11) {
           statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định';
           labelEl.textContent = 'Cập nhật sau:';
           countdownEl.style.color = '#f59e0b';
