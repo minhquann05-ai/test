@@ -51,7 +51,6 @@
   </style>
 </head>
 <body>
-  <!-- Phần HTML giữ nguyên như code trước -->
   <div class="wrap">
     <h1>number box</h1>
     <div class="generator-box">
@@ -277,29 +276,32 @@
       document.getElementById('currentIPDisplay').textContent = ip || "Không lấy được IP";
     }
 
-    // ====================== HÀM RANDOM ĐÃ CẢI TIẾN (GIẢM TRÙNG LẶP) ======================
     function seededRandom(seed) {
       let x = Math.sin(seed) * 10000;
-      // Warm-up LCG để tăng entropy
-      for (let i = 0; i < 12; i++) {
-        x = (x * 9301 + 49297) % 233280;
-      }
+      for (let i = 0; i < 12; i++) x = (x * 9301 + 49297) % 233280;
       return function() {
         x = (x * 9301 + 49297) % 233280;
         return x / 233280;
       };
     }
 
+    // ====================== SHA-256 HASH (MẠNH NHẤT) ======================
     async function generateForMinute(ip, hour, minute) {
       const info = getVietnamInfo();
       const seedString = info.dateStr + ip + 
                         hour.toString().padStart(2, '0') + 
                         minute.toString().padStart(2, '0');
 
-      // Tính seed mạnh hơn (hash tốt hơn)
+      // SHA-256
+      const encoder = new TextEncoder();
+      const data = encoder.encode(seedString);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+      // Chuyển hash thành seed số lớn
       let seed = 0;
-      for (let i = 0; i < seedString.length; i++) {
-        seed = (seed * 31 + seedString.charCodeAt(i)) % 1000000007;
+      for (let i = 0; i < hashArray.length; i++) {
+        seed = (seed * 31 + hashArray[i]) % 1000000007;
       }
 
       const random = seededRandom(seed);
@@ -381,15 +383,12 @@
           timerEl.textContent = `${Math.floor(sec/60)}p ${sec % 60}s`;
           countdownEl.style.color = '#f59e0b';
           document.getElementById('genResult').style.display = 'none';
-
-        } else if (info.hour >= 17 && info.hour < 20) {
+        } else if (info.hour >= 14 && info.hour < 17) {
           statusEl.innerHTML = 'Đang chạy • 1 phút = 1 số cố định';
           labelEl.textContent = 'Cập nhật sau:';
           countdownEl.style.color = '#f59e0b';
           timerEl.textContent = 60 - info.second;
-
           await processCurrentMinute();
-
         } else {
           statusEl.innerHTML = '🛑 Đã hết khung giờ hôm nay';
           countdownEl.style.display = 'none';
