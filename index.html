@@ -73,6 +73,11 @@
             color: white;
         }
         .btn-clear:hover { background: #dc2626; }
+        .btn-check {
+            background: #8b5cf6;
+            color: white;
+        }
+        .btn-check:hover { background: #7c3aed; }
         .result-box {
             margin-top: 20px;
             padding: 16px;
@@ -106,6 +111,61 @@
             padding: 6px 14px;
         }
         .copy-btn:hover { background: #059669; }
+        .check-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px dashed #cbd5e1;
+            display: none;
+        }
+        .check-section.show { display: block; }
+        .check-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #5b21b6;
+            font-size: 1.05rem;
+        }
+        .check-desc {
+            font-size: 0.88rem;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        #checkInput {
+            height: 140px;
+            margin-bottom: 12px;
+        }
+        .check-result {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        .check-result.show { display: flex; }
+        .check-result.pass {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .check-result.fail {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .check-icon {
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+        .missing-list {
+            margin-top: 8px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #b91c1c;
+        }
     </style>
 </head>
 <body>
@@ -115,7 +175,6 @@
             Dán toàn bộ dữ liệu 1 hoặc nhiều kỳ vào ô bên dưới → bấm nút.<br>
             Hệ thống sẽ lấy <strong>2 số cuối</strong> của mọi giải và liệt kê không trùng lặp.
         </p>
-
         <textarea id="input" placeholder="Dán dữ liệu vào đây, ví dụ:
 ĐB 92154
 G.1 31749
@@ -128,7 +187,6 @@ G.7 12 54 05 91
 ĐB 65000
 G.1 52177
 ..."></textarea>
-
         <div class="btn-group">
             <button class="btn-paste" onclick="pasteData()">Dán</button>
             <button class="btn-primary" onclick="processData()">Phân tích</button>
@@ -141,9 +199,30 @@ G.1 52177
             <div class="count" id="countText"></div>
             <button class="copy-btn" onclick="copyResult()">Sao chép kết quả</button>
         </div>
+
+        <!-- Phần kiểm tra dàn số -->
+        <div class="check-section" id="checkSection">
+            <div class="check-title">Kiểm tra dàn số</div>
+            <p class="check-desc">
+                Dán dàn số cần kiểm tra vào ô bên dưới. Hệ thống sẽ kiểm tra xem <strong>tất cả</strong> số 2 chữ số đã phân tích có nằm trong dàn số này không.
+            </p>
+            <textarea id="checkInput" placeholder="Dán dàn số cần kiểm tra vào đây..."></textarea>
+            <div class="btn-group">
+                <button class="btn-paste" onclick="pasteCheckData()">Dán</button>
+                <button class="btn-check" onclick="checkData()">Kiểm tra</button>
+            </div>
+            <div class="check-result" id="checkResult">
+                <span class="check-icon" id="checkIcon"></span>
+                <span id="checkMessage"></span>
+            </div>
+            <div class="missing-list" id="missingList"></div>
+        </div>
     </div>
 
     <script>
+        // Lưu danh sách số đã phân tích để dùng cho phần kiểm tra
+        let analyzedNumbers = [];
+
         function processData() {
             const text = document.getElementById('input').value;
             if (!text.trim()) {
@@ -151,9 +230,8 @@ G.1 52177
                 return;
             }
 
-            // Tìm tất cả các dãy số (mọi giải)
+            // Tìm tất cả các dãy số
             const numbers = text.match(/\d+/g) || [];
-
             // Lấy 2 số cuối của mỗi số (nếu đủ dài)
             const twoDigits = numbers
                 .filter(n => n.length >= 2)
@@ -161,15 +239,66 @@ G.1 52177
 
             // Loại bỏ trùng lặp + sắp xếp
             const unique = [...new Set(twoDigits)].sort((a, b) => a - b);
+            analyzedNumbers = unique; // Lưu lại để kiểm tra sau
 
-            // Hiển thị
+            // Hiển thị kết quả
             const resultBox = document.getElementById('resultBox');
             const resultList = document.getElementById('resultList');
             const countText = document.getElementById('countText');
-
-            resultList.textContent = unique.join('  ');
+            resultList.textContent = unique.join(' ');
             countText.textContent = `Tổng cộng: ${unique.length} số`;
             resultBox.classList.add('show');
+
+            // Hiện phần kiểm tra
+            document.getElementById('checkSection').classList.add('show');
+            // Reset kết quả kiểm tra cũ
+            document.getElementById('checkResult').classList.remove('show', 'pass', 'fail');
+            document.getElementById('missingList').textContent = '';
+            document.getElementById('checkInput').value = '';
+        }
+
+        function checkData() {
+            if (analyzedNumbers.length === 0) {
+                alert('Vui lòng phân tích dữ liệu trước!');
+                return;
+            }
+
+            const text = document.getElementById('checkInput').value;
+            if (!text.trim()) {
+                alert('Vui lòng dán dàn số cần kiểm tra!');
+                return;
+            }
+
+            // Lấy tất cả số 2 chữ số từ dàn số kiểm tra
+            const numbers = text.match(/\d+/g) || [];
+            const twoDigits = numbers
+                .filter(n => n.length >= 2)
+                .map(n => n.slice(-2));
+
+            const checkSet = new Set(twoDigits);
+
+            // Tìm những số bị thiếu
+            const missing = analyzedNumbers.filter(num => !checkSet.has(num));
+
+            const checkResult = document.getElementById('checkResult');
+            const checkIcon = document.getElementById('checkIcon');
+            const checkMessage = document.getElementById('checkMessage');
+            const missingList = document.getElementById('missingList');
+
+            checkResult.classList.remove('pass', 'fail');
+            checkResult.classList.add('show');
+
+            if (missing.length === 0) {
+                checkResult.classList.add('pass');
+                checkIcon.textContent = '✓';
+                checkMessage.textContent = 'Tất cả số đều có trong dàn số!';
+                missingList.textContent = '';
+            } else {
+                checkResult.classList.add('fail');
+                checkIcon.textContent = '✗';
+                checkMessage.textContent = `Thiếu ${missing.length} số`;
+                missingList.textContent = 'Số bị thiếu: ' + missing.join(' ');
+            }
         }
 
         async function pasteData() {
@@ -182,11 +311,26 @@ G.1 52177
             }
         }
 
+        async function pasteCheckData() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('checkInput').value = text;
+                document.getElementById('checkInput').focus();
+            } catch (err) {
+                alert('Không thể dán. Hãy dùng Ctrl+V hoặc cho phép quyền clipboard.');
+            }
+        }
+
         function clearAll() {
             document.getElementById('input').value = '';
             document.getElementById('resultBox').classList.remove('show');
             document.getElementById('resultList').textContent = '';
             document.getElementById('countText').textContent = '';
+            document.getElementById('checkSection').classList.remove('show');
+            document.getElementById('checkInput').value = '';
+            document.getElementById('checkResult').classList.remove('show', 'pass', 'fail');
+            document.getElementById('missingList').textContent = '';
+            analyzedNumbers = [];
             document.getElementById('input').focus();
         }
 
@@ -197,10 +341,17 @@ G.1 52177
             });
         }
 
-        // Cho phép Ctrl+Enter để chạy
+        // Cho phép Ctrl+Enter để chạy phân tích
         document.getElementById('input').addEventListener('keydown', function(e) {
             if (e.ctrlKey && e.key === 'Enter') {
                 processData();
+            }
+        });
+
+        // Cho phép Ctrl+Enter để kiểm tra
+        document.getElementById('checkInput').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                checkData();
             }
         });
     </script>
