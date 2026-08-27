@@ -58,25 +58,13 @@
             transition: all 0.15s;
         }
         button:active { transform: scale(0.97); }
-        .btn-primary {
-            background: #2563eb;
-            color: white;
-        }
+        .btn-primary { background: #2563eb; color: white; }
         .btn-primary:hover { background: #1d4ed8; }
-        .btn-paste {
-            background: #0ea5e9;
-            color: white;
-        }
+        .btn-paste { background: #0ea5e9; color: white; }
         .btn-paste:hover { background: #0284c7; }
-        .btn-clear {
-            background: #ef4444;
-            color: white;
-        }
+        .btn-clear { background: #ef4444; color: white; }
         .btn-clear:hover { background: #dc2626; }
-        .btn-check {
-            background: #8b5cf6;
-            color: white;
-        }
+        .btn-check { background: #8b5cf6; color: white; }
         .btn-check:hover { background: #7c3aed; }
         .result-box {
             margin-top: 20px;
@@ -98,11 +86,7 @@
             line-height: 1.6;
             word-break: break-all;
         }
-        .count {
-            margin-top: 10px;
-            font-size: 0.9rem;
-            color: #555;
-        }
+        .count { margin-top: 10px; font-size: 0.9rem; color: #555; }
         .copy-btn {
             margin-top: 12px;
             background: #10b981;
@@ -130,10 +114,7 @@
             margin-bottom: 12px;
             line-height: 1.4;
         }
-        #checkInput {
-            height: 140px;
-            margin-bottom: 12px;
-        }
+        #checkInput { height: 140px; margin-bottom: 12px; }
         .check-result {
             margin-top: 16px;
             padding: 14px 16px;
@@ -155,16 +136,53 @@
             color: #991b1b;
             border: 1px solid #fecaca;
         }
-        .check-icon {
-            font-size: 1.6rem;
-            line-height: 1;
-        }
+        .check-icon { font-size: 1.6rem; line-height: 1; }
         .missing-list {
             margin-top: 8px;
             font-family: monospace;
             font-size: 0.95rem;
             font-weight: 500;
             color: #b91c1c;
+        }
+        .suggest-box {
+            margin-top: 16px;
+            padding: 16px;
+            background: #fff7ed;
+            border-radius: 8px;
+            border: 1px solid #fdba74;
+            display: none;
+        }
+        .suggest-box.show { display: block; }
+        .suggest-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #c2410c;
+        }
+        .suggest-meta {
+            font-size: 0.88rem;
+            color: #7c2d12;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .suggest-meta code {
+            background: #ffedd5;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .suggest-sub {
+            margin-top: 12px;
+            font-size: 0.82rem;
+            color: #9a3412;
+            font-weight: 600;
+        }
+        .suggest-sublist {
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #7c2d12;
+            word-break: break-all;
+            margin-top: 4px;
         }
     </style>
 </head>
@@ -174,6 +192,7 @@
         <p class="desc">
             Dán toàn bộ dữ liệu 1 hoặc nhiều kỳ vào ô bên dưới → bấm nút.<br>
             Hệ thống sẽ lấy <strong>2 số cuối</strong> của mọi giải và liệt kê không trùng lặp.
+            Nếu có giải ĐB (2 kỳ), sẽ thêm dàn <strong>tổng + chạm</strong> loại trùng với dàn đã về.
         </p>
         <textarea id="input" placeholder="Dán dữ liệu vào đây, ví dụ:
 ĐB 92154
@@ -192,15 +211,23 @@ G.1 52177
             <button class="btn-primary" onclick="processData()">Phân tích</button>
             <button class="btn-clear" onclick="clearAll()">Xóa toàn bộ</button>
         </div>
-
         <div class="result-box" id="resultBox">
             <div class="result-title">Danh sách số 2 chữ số đã về (không trùng):</div>
             <div class="result-list" id="resultList"></div>
             <div class="count" id="countText"></div>
             <button class="copy-btn" onclick="copyResult()">Sao chép kết quả</button>
         </div>
-
-        <!-- Phần kiểm tra dàn số -->
+        <div class="suggest-box" id="suggestBox">
+            <div class="suggest-title">Dàn tổng + chạm từ giải ĐB (đã loại số trùng dàn trên)</div>
+            <div class="suggest-meta" id="suggestMeta"></div>
+            <div class="result-list" id="suggestList"></div>
+            <div class="count" id="suggestCount"></div>
+            <div class="suggest-sub">Chỉ bộ tổng:</div>
+            <div class="suggest-sublist" id="suggestTong"></div>
+            <div class="suggest-sub">Chỉ bộ chạm:</div>
+            <div class="suggest-sublist" id="suggestCham"></div>
+            <button class="copy-btn" onclick="copySuggest()">Sao chép dàn tổng + chạm</button>
+        </div>
         <div class="check-section" id="checkSection">
             <div class="check-title">Kiểm tra dàn số</div>
             <p class="check-desc">
@@ -218,10 +245,46 @@ G.1 52177
             <div class="missing-list" id="missingList"></div>
         </div>
     </div>
-
     <script>
-        // Lưu danh sách số đã phân tích để dùng cho phần kiểm tra
         let analyzedNumbers = [];
+        let suggestNumbers = [];
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function tongNut(two) {
+            const s = pad2(two);
+            return (Number(s[0]) + Number(s[1])) % 10;
+        }
+
+        function extractDacBiet(text) {
+            const found = [];
+            const re = /(?:giải\s*)?(?:đặc\s*biệt|dac\s*biet|đb|db)\s*[:.\-]?\s*(\d{2,})/gi;
+            let m;
+            while ((m = re.exec(text)) !== null) {
+                found.push(m[1].slice(-2).padStart(2, '0'));
+            }
+            return [...new Set(found)];
+        }
+
+        function allByTong(tongSet) {
+            const out = [];
+            for (let i = 0; i <= 99; i++) {
+                const s = pad2(i);
+                if (tongSet.has(tongNut(s))) out.push(s);
+            }
+            return out;
+        }
+
+        function allByCham(digitSet) {
+            const out = [];
+            for (let i = 0; i <= 99; i++) {
+                const s = pad2(i);
+                if (digitSet.has(Number(s[0])) || digitSet.has(Number(s[1]))) out.push(s);
+            }
+            return out;
+        }
 
         function processData() {
             const text = document.getElementById('input').value;
@@ -229,32 +292,64 @@ G.1 52177
                 alert('Vui lòng dán dữ liệu trước!');
                 return;
             }
-
-            // Tìm tất cả các dãy số
             const numbers = text.match(/\d+/g) || [];
-            // Lấy 2 số cuối của mỗi số (nếu đủ dài)
             const twoDigits = numbers
                 .filter(n => n.length >= 2)
                 .map(n => n.slice(-2));
-
-            // Loại bỏ trùng lặp + sắp xếp
             const unique = [...new Set(twoDigits)].sort((a, b) => a - b);
-            analyzedNumbers = unique; // Lưu lại để kiểm tra sau
+            analyzedNumbers = unique;
 
-            // Hiển thị kết quả
-            const resultBox = document.getElementById('resultBox');
-            const resultList = document.getElementById('resultList');
-            const countText = document.getElementById('countText');
-            resultList.textContent = unique.join(' ');
-            countText.textContent = `Tổng cộng: ${unique.length} số`;
-            resultBox.classList.add('show');
-
-            // Hiện phần kiểm tra
+            document.getElementById('resultList').textContent = unique.join(' ');
+            document.getElementById('countText').textContent = `Tổng cộng: ${unique.length} số`;
+            document.getElementById('resultBox').classList.add('show');
             document.getElementById('checkSection').classList.add('show');
-            // Reset kết quả kiểm tra cũ
             document.getElementById('checkResult').classList.remove('show', 'pass', 'fail');
             document.getElementById('missingList').textContent = '';
             document.getElementById('checkInput').value = '';
+
+            buildSuggestBox(text, unique);
+        }
+
+        function buildSuggestBox(text, appeared) {
+            const suggestBox = document.getElementById('suggestBox');
+            const dbList = extractDacBiet(text);
+
+            if (dbList.length === 0) {
+                suggestBox.classList.remove('show');
+                suggestNumbers = [];
+                return;
+            }
+
+            const usedDb = dbList.slice(0, 2);
+            const tongSet = new Set(usedDb.map(tongNut));
+            const chamSet = new Set(usedDb.map(s => Number(s[1])));
+            const appearedSet = new Set(appeared.map(n => pad2(n)));
+
+            const tongAll = allByTong(tongSet);
+            const chamAll = allByCham(chamSet);
+            const combined = [...new Set([...tongAll, ...chamAll])].sort((a, b) => a - b);
+            const filtered = combined.filter(n => !appearedSet.has(n));
+            const tongFiltered = tongAll.filter(n => !appearedSet.has(n));
+            const chamFiltered = chamAll.filter(n => !appearedSet.has(n));
+
+            suggestNumbers = filtered;
+
+            const tongStr = [...tongSet].sort((a, b) => a - b).join(', ');
+            const chamStr = [...chamSet].sort((a, b) => a - b).join(', ');
+            const extraNote = dbList.length > 2
+                ? ` (chỉ lấy 2 kỳ đầu: ${usedDb.join(', ')}; còn ${dbList.length - 2} ĐB khác bị bỏ)`
+                : '';
+
+            document.getElementById('suggestMeta').innerHTML =
+                `ĐB 2 số cuối: <code>${usedDb.join(', ')}</code>${extraNote}<br>` +
+                `Tổng nút: <code>${tongStr}</code> — Chạm (đầu + đuôi): <code>${chamStr}</code><br>` +
+                `Ví dụ 17 &amp; 66 → tổng 8 và 2, chạm 7 và 6.`;
+            document.getElementById('suggestList').textContent = filtered.length ? filtered.join(' ') : '(không còn số nào sau khi loại trùng)';
+            document.getElementById('suggestCount').textContent =
+                `Còn lại: ${filtered.length} số (gốc ${combined.length}, đã loại ${combined.length - filtered.length} số trùng dàn trên)`;
+            document.getElementById('suggestTong').textContent = tongFiltered.join(' ') || '(trống)';
+            document.getElementById('suggestCham').textContent = chamFiltered.join(' ') || '(trống)';
+            suggestBox.classList.add('show');
         }
 
         function checkData() {
@@ -262,32 +357,23 @@ G.1 52177
                 alert('Vui lòng phân tích dữ liệu trước!');
                 return;
             }
-
             const text = document.getElementById('checkInput').value;
             if (!text.trim()) {
                 alert('Vui lòng dán dàn số cần kiểm tra!');
                 return;
             }
-
-            // Lấy tất cả số 2 chữ số từ dàn số kiểm tra
             const numbers = text.match(/\d+/g) || [];
             const twoDigits = numbers
                 .filter(n => n.length >= 2)
                 .map(n => n.slice(-2));
-
             const checkSet = new Set(twoDigits);
-
-            // Tìm những số bị thiếu
             const missing = analyzedNumbers.filter(num => !checkSet.has(num));
-
             const checkResult = document.getElementById('checkResult');
             const checkIcon = document.getElementById('checkIcon');
             const checkMessage = document.getElementById('checkMessage');
             const missingList = document.getElementById('missingList');
-
             checkResult.classList.remove('pass', 'fail');
             checkResult.classList.add('show');
-
             if (missing.length === 0) {
                 checkResult.classList.add('pass');
                 checkIcon.textContent = '✓';
@@ -326,33 +412,38 @@ G.1 52177
             document.getElementById('resultBox').classList.remove('show');
             document.getElementById('resultList').textContent = '';
             document.getElementById('countText').textContent = '';
+            document.getElementById('suggestBox').classList.remove('show');
+            document.getElementById('suggestList').textContent = '';
+            document.getElementById('suggestCount').textContent = '';
+            document.getElementById('suggestMeta').textContent = '';
+            document.getElementById('suggestTong').textContent = '';
+            document.getElementById('suggestCham').textContent = '';
             document.getElementById('checkSection').classList.remove('show');
             document.getElementById('checkInput').value = '';
             document.getElementById('checkResult').classList.remove('show', 'pass', 'fail');
             document.getElementById('missingList').textContent = '';
             analyzedNumbers = [];
+            suggestNumbers = [];
             document.getElementById('input').focus();
         }
 
         function copyResult() {
-            const text = document.getElementById('resultList').textContent;
-            navigator.clipboard.writeText(text).then(() => {
+            navigator.clipboard.writeText(document.getElementById('resultList').textContent).then(() => {
                 alert('Đã sao chép!');
             });
         }
 
-        // Cho phép Ctrl+Enter để chạy phân tích
-        document.getElementById('input').addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.key === 'Enter') {
-                processData();
-            }
-        });
+        function copySuggest() {
+            navigator.clipboard.writeText(document.getElementById('suggestList').textContent).then(() => {
+                alert('Đã sao chép dàn tổng + chạm!');
+            });
+        }
 
-        // Cho phép Ctrl+Enter để kiểm tra
+        document.getElementById('input').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') processData();
+        });
         document.getElementById('checkInput').addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.key === 'Enter') {
-                checkData();
-            }
+            if (e.ctrlKey && e.key === 'Enter') checkData();
         });
     </script>
 </body>
