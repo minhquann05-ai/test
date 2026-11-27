@@ -1,450 +1,437 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trích xuất số 2 chữ số (không trùng)</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #f0f2f5;
-            padding: 20px;
-            color: #222;
-        }
-        .container {
-            max-width: 720px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-            padding: 24px;
-        }
-        h1 {
-            font-size: 1.4rem;
-            margin-bottom: 8px;
-            color: #1a1a1a;
-        }
-        .desc {
-            font-size: 0.9rem;
-            color: #666;
-            margin-bottom: 16px;
-            line-height: 1.4;
-        }
-        textarea {
-            width: 100%;
-            height: 220px;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 14px;
-            resize: vertical;
-            margin-bottom: 12px;
-        }
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 4px;
-        }
-        button {
-            border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 15px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: all 0.15s;
-        }
-        button:active { transform: scale(0.97); }
-        .btn-primary { background: #2563eb; color: white; }
-        .btn-primary:hover { background: #1d4ed8; }
-        .btn-paste { background: #0ea5e9; color: white; }
-        .btn-paste:hover { background: #0284c7; }
-        .btn-clear { background: #ef4444; color: white; }
-        .btn-clear:hover { background: #dc2626; }
-        .btn-check { background: #8b5cf6; color: white; }
-        .btn-check:hover { background: #7c3aed; }
-        .result-box {
-            margin-top: 20px;
-            padding: 16px;
-            background: #f8fafc;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            display: none;
-        }
-        .result-box.show { display: block; }
-        .result-title {
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #1e40af;
-        }
-        .result-list {
-            font-family: monospace;
-            font-size: 15px;
-            line-height: 1.6;
-            word-break: break-all;
-        }
-        .count { margin-top: 10px; font-size: 0.9rem; color: #555; }
-        .copy-btn {
-            margin-top: 12px;
-            background: #10b981;
-            color: white;
-            font-size: 13px;
-            padding: 6px 14px;
-        }
-        .copy-btn:hover { background: #059669; }
-        .check-section {
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px dashed #cbd5e1;
-            display: none;
-        }
-        .check-section.show { display: block; }
-        .check-title {
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #5b21b6;
-            font-size: 1.05rem;
-        }
-        .check-desc {
-            font-size: 0.88rem;
-            color: #666;
-            margin-bottom: 12px;
-            line-height: 1.4;
-        }
-        #checkInput { height: 140px; margin-bottom: 12px; }
-        .check-result {
-            margin-top: 16px;
-            padding: 14px 16px;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            display: none;
-            align-items: center;
-            gap: 10px;
-        }
-        .check-result.show { display: flex; }
-        .check-result.pass {
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #a7f3d0;
-        }
-        .check-result.fail {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-        }
-        .check-icon { font-size: 1.6rem; line-height: 1; }
-        .missing-list {
-            margin-top: 8px;
-            font-family: monospace;
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: #b91c1c;
-        }
-        .suggest-box {
-            margin-top: 16px;
-            padding: 16px;
-            background: #fff7ed;
-            border-radius: 8px;
-            border: 1px solid #fdba74;
-            display: none;
-        }
-        .suggest-box.show { display: block; }
-        .suggest-title {
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #c2410c;
-        }
-        .suggest-meta {
-            font-size: 0.88rem;
-            color: #7c2d12;
-            margin-bottom: 10px;
-            line-height: 1.5;
-        }
-        .suggest-meta code {
-            background: #ffedd5;
-            padding: 1px 6px;
-            border-radius: 4px;
-            font-family: monospace;
-        }
-        .suggest-sub {
-            margin-top: 12px;
-            font-size: 0.82rem;
-            color: #9a3412;
-            font-weight: 600;
-        }
-        .suggest-sublist {
-            font-family: monospace;
-            font-size: 13px;
-            line-height: 1.55;
-            color: #7c2d12;
-            word-break: break-all;
-            margin-top: 4px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Archive Viewer</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .result {
+      font-family: monospace;
+      white-space: pre;
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      border: 2px solid #e5e7eb;
+      line-height: 1.65;
+      font-size: 24px;
+      font-weight: bold;
+      overflow-x: auto;
+    }
+  </style>
 </head>
-<body>
-    <div class="container">
-        <h1>Trích xuất số 2 chữ số không trùng</h1>
-        <p class="desc">
-            Dán toàn bộ dữ liệu 1 hoặc nhiều kỳ vào ô bên dưới → bấm nút.<br>
-            Hệ thống sẽ lấy <strong>2 số cuối</strong> của mọi giải và liệt kê không trùng lặp.
-            Nếu có giải ĐB (2 kỳ), sẽ thêm dàn <strong>tổng + chạm</strong> loại trùng với dàn đã về.
-        </p>
-        <textarea id="input" placeholder="Dán dữ liệu vào đây, ví dụ:
-ĐB 92154
-G.1 31749
-G.2 55383 66606
-G.3 41613 05945 44849 03911 53013 38592
-G.4 8030 1582 0319 9284
-G.5 1986 0610 1926 0752 2542 3481
-G.6 968 361 930
-G.7 12 54 05 91
-ĐB 65000
-G.1 52177
-..."></textarea>
-        <div class="btn-group">
-            <button class="btn-paste" onclick="pasteData()">Dán</button>
-            <button class="btn-primary" onclick="processData()">Phân tích</button>
-            <button class="btn-clear" onclick="clearAll()">Xóa toàn bộ</button>
+
+<body class="bg-gray-50 min-h-screen py-8">
+
+  <div class="max-w-4xl mx-auto px-4">
+
+    <h1 class="text-4xl font-bold text-center text-red-600 mb-2">
+      📅 Data Archive Viewer
+    </h1>
+
+    <p class="text-center text-gray-600 mb-6">
+      Tra cứu giải đặc biệt theo khoảng ngày
+    </p>
+
+    <div class="flex justify-center mb-8">
+
+      <div class="bg-white shadow-xl rounded-2xl p-6 flex flex-col items-center w-full max-w-lg">
+
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          <div>
+            <label for="startDate"
+              class="block text-sm font-medium text-gray-700 mb-2">
+              Ngày bắt đầu
+            </label>
+
+            <input type="date" id="startDate"
+              class="text-lg border-2 border-gray-300 rounded-xl px-3 py-3 w-full focus:outline-none focus:border-red-500">
+          </div>
+
+          <div>
+            <label for="endDate"
+              class="block text-sm font-medium text-gray-700 mb-2">
+              Ngày kết thúc
+            </label>
+
+            <input type="date" id="endDate"
+              class="text-lg border-2 border-gray-300 rounded-xl px-3 py-3 w-full focus:outline-none focus:border-red-500">
+          </div>
+
         </div>
-        <div class="result-box" id="resultBox">
-            <div class="result-title">Danh sách số 2 chữ số đã về (không trùng):</div>
-            <div class="result-list" id="resultList"></div>
-            <div class="count" id="countText"></div>
-            <button class="copy-btn" onclick="copyResult()">Sao chép kết quả</button>
-        </div>
-        <div class="suggest-box" id="suggestBox">
-            <div class="suggest-title">Dàn tổng + chạm từ giải ĐB (đã loại số trùng dàn trên)</div>
-            <div class="suggest-meta" id="suggestMeta"></div>
-            <div class="result-list" id="suggestList"></div>
-            <div class="count" id="suggestCount"></div>
-            <div class="suggest-sub">Chỉ bộ tổng:</div>
-            <div class="suggest-sublist" id="suggestTong"></div>
-            <div class="suggest-sub">Chỉ bộ chạm:</div>
-            <div class="suggest-sublist" id="suggestCham"></div>
-            <button class="copy-btn" onclick="copySuggest()">Sao chép dàn tổng + chạm</button>
-        </div>
-        <div class="check-section" id="checkSection">
-            <div class="check-title">Kiểm tra dàn số</div>
-            <p class="check-desc">
-                Dán dàn số cần kiểm tra vào ô bên dưới. Hệ thống sẽ kiểm tra xem <strong>tất cả</strong> số 2 chữ số đã phân tích có nằm trong dàn số này không.
-            </p>
-            <textarea id="checkInput" placeholder="Dán dàn số cần kiểm tra vào đây..."></textarea>
-            <div class="btn-group">
-                <button class="btn-paste" onclick="pasteCheckData()">Dán</button>
-                <button class="btn-check" onclick="checkData()">Kiểm tra</button>
-            </div>
-            <div class="check-result" id="checkResult">
-                <span class="check-icon" id="checkIcon"></span>
-                <span id="checkMessage"></span>
-            </div>
-            <div class="missing-list" id="missingList"></div>
-        </div>
+
+        <button onclick="loadResults()"
+          class="mt-6 px-10 py-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-xl rounded-2xl transition w-full">
+          Xem dữ liệu
+        </button>
+
+      </div>
+
     </div>
-    <script>
-        let analyzedNumbers = [];
-        let suggestNumbers = [];
 
-        function pad2(n) {
-            return String(n).padStart(2, '0');
-        }
+    <div id="results" class="hidden">
 
-        function tongNut(two) {
-            const s = pad2(two);
-            return (Number(s[0]) + Number(s[1])) % 10;
-        }
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
 
-        function extractDacBiet(text) {
-            const found = [];
-            const re = /(?:giải\s*)?(?:đặc\s*biệt|dac\s*biet|đb|db)\s*[:.\-]?\s*(\d{2,})/gi;
-            let m;
-            while ((m = re.exec(text)) !== null) {
-                found.push(m[1].slice(-2).padStart(2, '0'));
-            }
-            return [...new Set(found)];
-        }
+        <h2 class="text-2xl font-bold text-blue-600">
+          📋 Kết quả giải đặc biệt
+        </h2>
 
-        function allByTong(tongSet) {
-            const out = [];
-            for (let i = 0; i <= 99; i++) {
-                const s = pad2(i);
-                if (tongSet.has(tongNut(s))) out.push(s);
-            }
-            return out;
-        }
+        <button onclick="copyAll(this)"
+          class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-2xl transition">
+          📋 Copy toàn bộ
+        </button>
 
-        function allByCham(digitSet) {
-            const out = [];
-            for (let i = 0; i <= 99; i++) {
-                const s = pad2(i);
-                if (digitSet.has(Number(s[0])) || digitSet.has(Number(s[1]))) out.push(s);
-            }
-            return out;
-        }
+      </div>
 
-        function processData() {
-            const text = document.getElementById('input').value;
-            if (!text.trim()) {
-                alert('Vui lòng dán dữ liệu trước!');
-                return;
-            }
-            const numbers = text.match(/\d+/g) || [];
-            const twoDigits = numbers
-                .filter(n => n.length >= 2)
-                .map(n => n.slice(-2));
-            const unique = [...new Set(twoDigits)].sort((a, b) => a - b);
-            analyzedNumbers = unique;
+      <p id="resultNote" class="text-sm text-gray-600 mb-4"></p>
 
-            document.getElementById('resultList').textContent = unique.join(' ');
-            document.getElementById('countText').textContent = `Tổng cộng: ${unique.length} số`;
-            document.getElementById('resultBox').classList.add('show');
-            document.getElementById('checkSection').classList.add('show');
-            document.getElementById('checkResult').classList.remove('show', 'pass', 'fail');
-            document.getElementById('missingList').textContent = '';
-            document.getElementById('checkInput').value = '';
+      <div id="combinedResult" class="space-y-4"></div>
 
-            buildSuggestBox(text, unique);
-        }
+    </div>
 
-        function buildSuggestBox(text, appeared) {
-            const suggestBox = document.getElementById('suggestBox');
-            const dbList = extractDacBiet(text);
+    <div id="error"
+      class="hidden text-center text-red-500 font-medium mt-6">
+    </div>
 
-            if (dbList.length === 0) {
-                suggestBox.classList.remove('show');
-                suggestNumbers = [];
-                return;
-            }
+  </div>
 
-            const usedDb = dbList.slice(0, 2);
-            const tongSet = new Set(usedDb.map(tongNut));
-            const chamSet = new Set(usedDb.map(s => Number(s[1])));
-            const appearedSet = new Set(appeared.map(n => pad2(n)));
+  <script>
 
-            const tongAll = allByTong(tongSet);
-            const chamAll = allByCham(chamSet);
-            const combined = [...new Set([...tongAll, ...chamAll])].sort((a, b) => a - b);
-            const filtered = combined.filter(n => !appearedSet.has(n));
-            const tongFiltered = tongAll.filter(n => !appearedSet.has(n));
-            const chamFiltered = chamAll.filter(n => !appearedSet.has(n));
+    const DATA_URL = "https://raw.githubusercontent.com/khiemdoan/vietnam-lottery-xsmb-analysis/main/data/xsmb.json";
 
-            suggestNumbers = filtered;
+    let dataset = null;
+    let dateMap = new Map();
+    let displayedDays = [];
+    let loadingDataset = null;
+    let requestId = 0;
 
-            const tongStr = [...tongSet].sort((a, b) => a - b).join(', ');
-            const chamStr = [...chamSet].sort((a, b) => a - b).join(', ');
-            const extraNote = dbList.length > 2
-                ? ` (chỉ lấy 2 kỳ đầu: ${usedDb.join(', ')}; còn ${dbList.length - 2} ĐB khác bị bỏ)`
-                : '';
+    // Tải dữ liệu từ GitHub
+    async function loadDataset() {
 
-            document.getElementById('suggestMeta').innerHTML =
-                `ĐB 2 số cuối: <code>${usedDb.join(', ')}</code>${extraNote}<br>` +
-                `Tổng nút: <code>${tongStr}</code> — Chạm (đầu + đuôi): <code>${chamStr}</code><br>` +
-                `Ví dụ 17 &amp; 66 → tổng 8 và 2, chạm 7 và 6.`;
-            document.getElementById('suggestList').textContent = filtered.length ? filtered.join(' ') : '(không còn số nào sau khi loại trùng)';
-            document.getElementById('suggestCount').textContent =
-                `Còn lại: ${filtered.length} số (gốc ${combined.length}, đã loại ${combined.length - filtered.length} số trùng dàn trên)`;
-            document.getElementById('suggestTong').textContent = tongFiltered.join(' ') || '(trống)';
-            document.getElementById('suggestCham').textContent = chamFiltered.join(' ') || '(trống)';
-            suggestBox.classList.add('show');
-        }
+      if (dataset) return;
 
-        function checkData() {
-            if (analyzedNumbers.length === 0) {
-                alert('Vui lòng phân tích dữ liệu trước!');
-                return;
-            }
-            const text = document.getElementById('checkInput').value;
-            if (!text.trim()) {
-                alert('Vui lòng dán dàn số cần kiểm tra!');
-                return;
-            }
-            const numbers = text.match(/\d+/g) || [];
-            const twoDigits = numbers
-                .filter(n => n.length >= 2)
-                .map(n => n.slice(-2));
-            const checkSet = new Set(twoDigits);
-            const missing = analyzedNumbers.filter(num => !checkSet.has(num));
-            const checkResult = document.getElementById('checkResult');
-            const checkIcon = document.getElementById('checkIcon');
-            const checkMessage = document.getElementById('checkMessage');
-            const missingList = document.getElementById('missingList');
-            checkResult.classList.remove('pass', 'fail');
-            checkResult.classList.add('show');
-            if (missing.length === 0) {
-                checkResult.classList.add('pass');
-                checkIcon.textContent = '✓';
-                checkMessage.textContent = 'Tất cả số đều có trong dàn số!';
-                missingList.textContent = '';
-            } else {
-                checkResult.classList.add('fail');
-                checkIcon.textContent = '✗';
-                checkMessage.textContent = `Thiếu ${missing.length} số`;
-                missingList.textContent = 'Số bị thiếu: ' + missing.join(' ');
-            }
-        }
+      if (!loadingDataset) {
 
-        async function pasteData() {
-            try {
-                const text = await navigator.clipboard.readText();
-                document.getElementById('input').value = text;
-                document.getElementById('input').focus();
-            } catch (err) {
-                alert('Không thể dán. Hãy dùng Ctrl+V hoặc cho phép quyền clipboard.');
-            }
-        }
+        loadingDataset = (async () => {
 
-        async function pasteCheckData() {
-            try {
-                const text = await navigator.clipboard.readText();
-                document.getElementById('checkInput').value = text;
-                document.getElementById('checkInput').focus();
-            } catch (err) {
-                alert('Không thể dán. Hãy dùng Ctrl+V hoặc cho phép quyền clipboard.');
-            }
-        }
+          const res = await fetch(DATA_URL);
 
-        function clearAll() {
-            document.getElementById('input').value = '';
-            document.getElementById('resultBox').classList.remove('show');
-            document.getElementById('resultList').textContent = '';
-            document.getElementById('countText').textContent = '';
-            document.getElementById('suggestBox').classList.remove('show');
-            document.getElementById('suggestList').textContent = '';
-            document.getElementById('suggestCount').textContent = '';
-            document.getElementById('suggestMeta').textContent = '';
-            document.getElementById('suggestTong').textContent = '';
-            document.getElementById('suggestCham').textContent = '';
-            document.getElementById('checkSection').classList.remove('show');
-            document.getElementById('checkInput').value = '';
-            document.getElementById('checkResult').classList.remove('show', 'pass', 'fail');
-            document.getElementById('missingList').textContent = '';
-            analyzedNumbers = [];
-            suggestNumbers = [];
-            document.getElementById('input').focus();
-        }
+          if (!res.ok) {
+            throw new Error("Không tải được dữ liệu");
+          }
 
-        function copyResult() {
-            navigator.clipboard.writeText(document.getElementById('resultList').textContent).then(() => {
-                alert('Đã sao chép!');
-            });
-        }
+          const rows = await res.json();
 
-        function copySuggest() {
-            navigator.clipboard.writeText(document.getElementById('suggestList').textContent).then(() => {
-                alert('Đã sao chép dàn tổng + chạm!');
-            });
-        }
+          if (!Array.isArray(rows)) {
+            throw new Error("Dữ liệu không hợp lệ");
+          }
 
-        document.getElementById('input').addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.key === 'Enter') processData();
+          dateMap.clear();
+
+          rows.forEach(row => {
+
+            const dateOnly = row.date.split('T')[0];
+
+            dateMap.set(dateOnly, row);
+
+          });
+
+          dataset = rows;
+
+        })();
+
+      }
+
+      try {
+        await loadingDataset;
+      } finally {
+        loadingDataset = null;
+      }
+
+    }
+
+    // Bổ sung số 0 ở đầu nếu chưa đủ chữ số
+    function pad(num, len) {
+
+      return String(num).padStart(len, '0');
+
+    }
+
+    // Chỉ lấy giải đặc biệt gồm 5 chữ số
+    function formatResult(row) {
+
+      if (!row || row.special == null) {
+        return "Không có dữ liệu";
+      }
+
+      return pad(row.special, 5);
+
+    }
+
+    // Lấy danh sách ngày liên tiếp
+    function getDateRange(startDate, endDate) {
+
+      const days = [];
+
+      const current = new Date(startDate + 'T00:00:00Z');
+
+      const end = new Date(endDate + 'T00:00:00Z');
+
+      while (current <= end) {
+
+        const date = current.toISOString().slice(0, 10);
+
+        const row = dateMap.get(date);
+
+        days.push({
+          index: days.length + 1,
+          date: date,
+          row: row?.special != null ? row : null
         });
-        document.getElementById('checkInput').addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.key === 'Enter') checkData();
+
+        current.setUTCDate(current.getUTCDate() + 1);
+
+      }
+
+      return days;
+
+    }
+
+    // Tiêu đề từng ngày
+    function dayTitle(day) {
+
+      return `Ngày ${day.index}:`;
+
+    }
+
+    // Hiển thị dữ liệu
+    async function loadResults() {
+
+      const startDate = document.getElementById('startDate').value;
+
+      const endDate = document.getElementById('endDate').value;
+
+      if (!startDate || !endDate) {
+
+        alert('Vui lòng chọn ngày bắt đầu và ngày kết thúc!');
+
+        return;
+
+      }
+
+      if (startDate > endDate) {
+
+        alert('Ngày bắt đầu không được lớn hơn ngày kết thúc!');
+
+        return;
+
+      }
+
+      const currentRequest = ++requestId;
+
+      const resultsDiv = document.getElementById('results');
+
+      const combinedDiv = document.getElementById('combinedResult');
+
+      const errorDiv = document.getElementById('error');
+
+      const note = document.getElementById('resultNote');
+
+      errorDiv.classList.add('hidden');
+
+      resultsDiv.classList.remove('hidden');
+
+      combinedDiv.textContent = '';
+
+      displayedDays = [];
+
+      note.textContent = 'Đang tải dữ liệu...';
+
+      try {
+
+        await loadDataset();
+
+        if (currentRequest !== requestId) return;
+
+        displayedDays = getDateRange(startDate, endDate);
+
+        const available = displayedDays.filter(day => day.row).length;
+
+        note.textContent =
+          `Có dữ liệu: ${available}/${displayedDays.length} ngày.`;
+
+        const fragment = document.createDocumentFragment();
+
+        displayedDays.forEach(day => {
+
+          const section = document.createElement('section');
+
+          const header = document.createElement('div');
+
+          header.className =
+            'flex flex-wrap justify-between items-center gap-2 mb-2';
+
+          const title = document.createElement('h3');
+
+          title.className = 'font-bold text-lg text-blue-700';
+
+          title.textContent = dayTitle(day);
+
+          const btn = document.createElement('button');
+
+          btn.className =
+            'px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl';
+
+          btn.textContent = '📋 Copy ngày này';
+
+          // Chỉ copy 5 chữ số giải đặc biệt
+          btn.onclick = () => copyText(formatResult(day.row), btn);
+
+          if (!day.row) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+
+          header.append(title, btn);
+
+          const content = document.createElement('div');
+
+          content.className = 'result';
+
+          content.textContent = formatResult(day.row);
+
+          section.append(header, content);
+
+          fragment.append(section);
+
         });
-    </script>
+
+        combinedDiv.append(fragment);
+
+      } catch (err) {
+
+        if (currentRequest !== requestId) return;
+
+        console.error(err);
+
+        note.textContent = '';
+
+        errorDiv.textContent =
+          'Không tải được dữ liệu. Vui lòng thử lại.';
+
+        errorDiv.classList.remove('hidden');
+
+      }
+
+    }
+
+    // Copy dữ liệu
+    async function copyText(text, btn) {
+
+      if (!text) return;
+
+      try {
+
+        try {
+
+          await navigator.clipboard.writeText(text);
+
+        } catch (err) {
+
+          const area = document.createElement('textarea');
+
+          area.value = text;
+
+          area.style.position = 'fixed';
+
+          area.style.opacity = '0';
+
+          document.body.append(area);
+
+          try {
+
+            area.select();
+
+            if (!document.execCommand('copy')) {
+              throw new Error('Copy failed');
+            }
+
+          } finally {
+
+            area.remove();
+
+          }
+
+        }
+
+        const original = btn.textContent;
+
+        btn.textContent = '✅ Đã copy!';
+
+        setTimeout(() => {
+
+          btn.textContent = original;
+
+        }, 2000);
+
+      } catch (err) {
+
+        alert('Copy thủ công: bôi đen phần dữ liệu rồi Ctrl+C');
+
+      }
+
+    }
+
+    // Copy toàn bộ giải đặc biệt
+    // Mỗi ngày một dòng, bỏ qua ngày không có dữ liệu
+    function copyAll(btn) {
+
+      const text = displayedDays
+
+        .filter(day => day.row)
+
+        .map(day => formatResult(day.row))
+
+        .join('\n');
+
+      if (!text) {
+
+        alert('Không có dữ liệu để copy!');
+
+        return;
+
+      }
+
+      copyText(text, btn);
+
+    }
+
+    // Mặc định từ đầu tháng đến ngày hiện tại
+    window.onload = () => {
+
+      const now = new Date();
+
+      const month =
+        `${now.getFullYear()}-${pad(now.getMonth() + 1, 2)}`;
+
+      document.getElementById('startDate').value =
+        `${month}-01`;
+
+      document.getElementById('endDate').value =
+        `${month}-${pad(now.getDate(), 2)}`;
+
+    };
+
+  </script>
+
 </body>
 </html>
