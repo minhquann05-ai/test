@@ -1,437 +1,416 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Archive Viewer</title>
-
   <script src="https://cdn.tailwindcss.com"></script>
-
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-
+    body { font-family: system-ui, -apple-system, sans-serif; }
     .result {
       font-family: monospace;
       white-space: pre;
+      margin: 0;
       background: #f8f9fa;
-      padding: 20px;
+      padding: 18px 20px;
       border-radius: 12px;
       border: 2px solid #e5e7eb;
       line-height: 1.65;
-      font-size: 24px;
-      font-weight: bold;
+      font-size: 15px;
       overflow-x: auto;
+    }
+    .today-db {
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      border: 3px solid #f87171;
+    }
+    .miss-box {
+      background: linear-gradient(135deg, #fefce8, #fef9c3);
+      border: 3px solid #eab308;
     }
   </style>
 </head>
-
 <body class="bg-gray-50 min-h-screen py-8">
-
   <div class="max-w-4xl mx-auto px-4">
-
-    <h1 class="text-4xl font-bold text-center text-red-600 mb-2">
-      📅 Data Archive Viewer
-    </h1>
-
-    <p class="text-center text-gray-600 mb-6">
-      Tra cứu giải đặc biệt theo khoảng ngày
-    </p>
+    <h1 class="text-4xl font-bold text-center text-red-600 mb-2">📅 Data Archive Viewer</h1>
+    <p class="text-center text-gray-600 mb-6">Chọn ngày → Xem 5 ngày liền trước, mỗi ngày gồm 2 kỳ (ngày −7 và ngày −1)</p>
+    
+    <!-- 2 NGÀY GẦN NHẤT KHÔNG XUẤT HIỆN -->
+    <div id="missSection" class="miss-box rounded-3xl p-6 mb-8 text-center shadow-lg">
+      <p class="text-yellow-700 text-sm font-medium mb-1">THỐNG KÊ CŨ</p>
+      <p class="text-lg font-semibold text-gray-800 mb-3">2 ngày gần nhất không xuất hiện trong dữ liệu ngày -1 và -7</p>
+      <div id="missContent" class="text-2xl font-bold text-gray-800">
+        <span class="text-gray-500 text-lg">Đang tải & phân tích...</span>
+      </div>
+      <p id="missNote" class="text-xs text-gray-500 mt-3"></p>
+    </div>
 
     <div class="flex justify-center mb-8">
-
-      <div class="bg-white shadow-xl rounded-2xl p-6 flex flex-col items-center w-full max-w-lg">
-
-        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-          <div>
-            <label for="startDate"
-              class="block text-sm font-medium text-gray-700 mb-2">
-              Ngày bắt đầu
-            </label>
-
-            <input type="date" id="startDate"
-              class="text-lg border-2 border-gray-300 rounded-xl px-3 py-3 w-full focus:outline-none focus:border-red-500">
-          </div>
-
-          <div>
-            <label for="endDate"
-              class="block text-sm font-medium text-gray-700 mb-2">
-              Ngày kết thúc
-            </label>
-
-            <input type="date" id="endDate"
-              class="text-lg border-2 border-gray-300 rounded-xl px-3 py-3 w-full focus:outline-none focus:border-red-500">
-          </div>
-
-        </div>
-
+      <div class="bg-white shadow-xl rounded-2xl p-6 flex flex-col items-center w-full max-w-md">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Chọn ngày (dd/mm/yyyy)</label>
+        <input type="date" id="selectedDate" onchange="loadResults()"
+               class="text-3xl font-semibold text-center border-2 border-gray-300 rounded-xl px-6 py-3 focus:outline-none focus:border-red-500 w-full">
         <button onclick="loadResults()"
-          class="mt-6 px-10 py-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-xl rounded-2xl transition w-full">
+                class="mt-6 px-10 py-4 bg-red-600 hover:bg-red-700 text-white font-semibold text-xl rounded-2xl transition w-full">
           Xem dữ liệu
         </button>
-
       </div>
-
     </div>
 
     <div id="results" class="hidden">
-
-      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-
-        <h2 class="text-2xl font-bold text-blue-600">
-          📋 Kết quả giải đặc biệt
-        </h2>
-
-        <button onclick="copyAll(this)"
-          class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-2xl transition">
-          📋 Copy toàn bộ
-        </button>
-
+      <div id="todayDB" class="today-db rounded-3xl p-8 text-center mb-8 hidden">
+        <p class="text-red-600 text-sm font-medium mb-1">NGÀY ĐƯỢC CHỌN</p>
+        <p id="todayDate" class="text-2xl font-bold text-gray-700"></p>
+        <div class="mt-4">
+          <span class="text-xl text-gray-600">2 số cuối mã chính:</span>
+          <span id="twoLastDB" class="ml-3 text-6xl font-mono font-bold text-red-600 tracking-widest"></span>
+        </div>
       </div>
 
-      <p id="resultNote" class="text-sm text-gray-600 mb-4"></p>
-
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-blue-600">📋 5 ngày trước · 10 kỳ dữ liệu</h2>
+          <p id="dateRange" class="text-sm text-gray-500 mt-1"></p>
+        </div>
+        <button onclick="copyAll(this)"
+                class="px-5 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-xl transition">
+          📋 Copy toàn bộ
+        </button>
+      </div>
       <div id="combinedResult" class="space-y-4"></div>
-
     </div>
 
-    <div id="error"
-      class="hidden text-center text-red-500 font-medium mt-6">
-    </div>
-
+    <div id="error" class="hidden text-center text-red-500 font-medium mt-6"></div>
   </div>
 
   <script>
-
     const DATA_URL = "https://raw.githubusercontent.com/khiemdoan/vietnam-lottery-xsmb-analysis/main/data/xsmb.json";
-
+    const STORAGE_KEY = "xsmb_miss_days_v2";
     let dataset = null;
     let dateMap = new Map();
-    let displayedDays = [];
-    let loadingDataset = null;
+    let datasetPromise = null;
+    let displayedRecords = [];
     let requestId = 0;
+    const METHOD_NOTE = "tôi muốn bạn dùng phương pháp khác";
 
-    // Tải dữ liệu từ GitHub
     async function loadDataset() {
-
       if (dataset) return;
-
-      if (!loadingDataset) {
-
-        loadingDataset = (async () => {
-
+      if (!datasetPromise) {
+        datasetPromise = (async () => {
           const res = await fetch(DATA_URL);
-
-          if (!res.ok) {
-            throw new Error("Không tải được dữ liệu");
-          }
-
+          if (!res.ok) throw new Error("Không tải được dữ liệu");
           const rows = await res.json();
-
-          if (!Array.isArray(rows)) {
-            throw new Error("Dữ liệu không hợp lệ");
-          }
-
-          dateMap.clear();
-
-          rows.forEach(row => {
-
-            const dateOnly = row.date.split('T')[0];
-
-            dateMap.set(dateOnly, row);
-
-          });
-
+          if (!Array.isArray(rows)) throw new Error("Dữ liệu không hợp lệ");
+          const map = new Map();
+          rows.forEach(row => map.set(row.date.split('T')[0], row));
+          dateMap = map;
           dataset = rows;
-
-        })();
-
+        })().finally(() => { datasetPromise = null; });
       }
-
-      try {
-        await loadingDataset;
-      } finally {
-        loadingDataset = null;
-      }
-
+      await datasetPromise;
     }
 
-    // Bổ sung số 0 ở đầu nếu chưa đủ chữ số
     function pad(num, len) {
-
       return String(num).padStart(len, '0');
-
     }
 
-    // Chỉ lấy giải đặc biệt gồm 5 chữ số
     function formatResult(row) {
-
-      if (!row || row.special == null) {
-        return "Không có dữ liệu";
-      }
-
-      return pad(row.special, 5);
-
+      if (!row) return "Không có dữ liệu cho ngày này";
+      return `ĐB ${pad(row.special, 5)}
+G.1 ${pad(row.prize1, 5)}
+G.2 ${pad(row.prize2_1, 5)} ${pad(row.prize2_2, 5)}
+G.3 ${pad(row.prize3_1, 5)} ${pad(row.prize3_2, 5)} ${pad(row.prize3_3, 5)} ${pad(row.prize3_4, 5)} ${pad(row.prize3_5, 5)} ${pad(row.prize3_6, 5)}
+G.4 ${pad(row.prize4_1, 4)} ${pad(row.prize4_2, 4)} ${pad(row.prize4_3, 4)} ${pad(row.prize4_4, 4)}
+G.5 ${pad(row.prize5_1, 4)} ${pad(row.prize5_2, 4)} ${pad(row.prize5_3, 4)} ${pad(row.prize5_4, 4)} ${pad(row.prize5_5, 4)} ${pad(row.prize5_6, 4)}
+G.6 ${pad(row.prize6_1, 3)} ${pad(row.prize6_2, 3)} ${pad(row.prize6_3, 3)}
+G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pad(row.prize7_4, 2)}`;
     }
 
-    // Lấy danh sách ngày liên tiếp
-    function getDateRange(startDate, endDate) {
-
-      const days = [];
-
-      const current = new Date(startDate + 'T00:00:00Z');
-
-      const end = new Date(endDate + 'T00:00:00Z');
-
-      while (current <= end) {
-
-        const date = current.toISOString().slice(0, 10);
-
-        const row = dateMap.get(date);
-
-        days.push({
-          index: days.length + 1,
-          date: date,
-          row: row?.special != null ? row : null
-        });
-
-        current.setUTCDate(current.getUTCDate() + 1);
-
-      }
-
-      return days;
-
+    function formatVNDate(isoDate) {
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
     }
 
-    // Tiêu đề từng ngày
-    function dayTitle(day) {
-
-      return `Ngày ${day.index}:`;
-
+    // ===== SỬA LỖI TIMEZONE =====
+    function addDays(isoDate, days) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      dt.setUTCDate(dt.getUTCDate() + days);
+      return dt.toISOString().split('T')[0];
     }
 
-    // Hiển thị dữ liệu
-    async function loadResults() {
+    function getAllLast2(row) {
+      if (!row) return new Set();
+      const fields = [
+        'special', 'prize1',
+        'prize2_1', 'prize2_2',
+        'prize3_1', 'prize3_2', 'prize3_3', 'prize3_4', 'prize3_5', 'prize3_6',
+        'prize4_1', 'prize4_2', 'prize4_3', 'prize4_4',
+        'prize5_1', 'prize5_2', 'prize5_3', 'prize5_4', 'prize5_5', 'prize5_6',
+        'prize6_1', 'prize6_2', 'prize6_3',
+        'prize7_1', 'prize7_2', 'prize7_3', 'prize7_4'
+      ];
+      const s = new Set();
+      fields.forEach(f => {
+        if (row[f] != null) s.add(Number(row[f]) % 100);
+      });
+      return s;
+    }
 
-      const startDate = document.getElementById('startDate').value;
+    function findTwoRecentMissDays() {
+      const allDates = Array.from(dateMap.keys()).sort().reverse();
+      const misses = [];
 
-      const endDate = document.getElementById('endDate').value;
+      for (const dateStr of allDates) {
+        const row = dateMap.get(dateStr);
+        if (!row) continue;
 
-      if (!startDate || !endDate) {
+        const dayAgoStr = addDays(dateStr, -1);
+        const weekAgoStr = addDays(dateStr, -7);
+        const dayRow = dateMap.get(dayAgoStr);
+        const weekRow = dateMap.get(weekAgoStr);
 
-        alert('Vui lòng chọn ngày bắt đầu và ngày kết thúc!');
+        if (!dayRow || !weekRow) continue;
 
-        return;
+        const last2 = Number(row.special) % 100;
+        const allPrev = new Set([...getAllLast2(dayRow), ...getAllLast2(weekRow)]);
 
+        // === ĐIỀU KIỆN MỚI ===
+        // Nếu đã có ≥ 45 số thì bỏ qua ngày này (coi như không phải miss)
+        //if (allPrev.size >= 45) continue;
+
+        // Chỉ tính là miss khi số ĐB không nằm trong các số đã về
+        if (!allPrev.has(last2)) {
+          misses.push({
+            date: dateStr,
+            last2: pad(last2, 2),
+            special: row.special
+          });
+          if (misses.length >= 2) break;
+        }
       }
+      return misses;
+    }
 
-      if (startDate > endDate) {
+    function renderMissDays(misses, lastDataDate, fromCache = false) {
+      const el = document.getElementById('missContent');
+      const note = document.getElementById('missNote');
 
-        alert('Ngày bắt đầu không được lớn hơn ngày kết thúc!');
-
-        return;
-
-      }
-
-      const currentRequest = ++requestId;
-
-      const resultsDiv = document.getElementById('results');
-
-      const combinedDiv = document.getElementById('combinedResult');
-
-      const errorDiv = document.getElementById('error');
-
-      const note = document.getElementById('resultNote');
-
-      errorDiv.classList.add('hidden');
-
-      resultsDiv.classList.remove('hidden');
-
-      combinedDiv.textContent = '';
-
-      displayedDays = [];
-
-      note.textContent = 'Đang tải dữ liệu...';
-
-      try {
-
-        await loadDataset();
-
-        if (currentRequest !== requestId) return;
-
-        displayedDays = getDateRange(startDate, endDate);
-
-        const available = displayedDays.filter(day => day.row).length;
-
-        note.textContent =
-          `Có dữ liệu: ${available}/${displayedDays.length} ngày.`;
-
-        const fragment = document.createDocumentFragment();
-
-        displayedDays.forEach(day => {
-
-          const section = document.createElement('section');
-
-          const header = document.createElement('div');
-
-          header.className =
-            'flex flex-wrap justify-between items-center gap-2 mb-2';
-
-          const title = document.createElement('h3');
-
-          title.className = 'font-bold text-lg text-blue-700';
-
-          title.textContent = dayTitle(day);
-
-          const btn = document.createElement('button');
-
-          btn.className =
-            'px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl';
-
-          btn.textContent = '📋 Copy ngày này';
-
-          // Chỉ copy 5 chữ số giải đặc biệt
-          btn.onclick = () => copyText(formatResult(day.row), btn);
-
-          if (!day.row) {
-            btn.disabled = true;
-            btn.classList.add('opacity-50', 'cursor-not-allowed');
-          }
-
-          header.append(title, btn);
-
-          const content = document.createElement('div');
-
-          content.className = 'result';
-
-          content.textContent = formatResult(day.row);
-
-          section.append(header, content);
-
-          fragment.append(section);
-
-        });
-
-        combinedDiv.append(fragment);
-
-      } catch (err) {
-
-        if (currentRequest !== requestId) return;
-
-        console.error(err);
-
+      if (!misses || misses.length === 0) {
+        el.innerHTML = `<span class="text-gray-500">Không tìm thấy ngày nào thỏa điều kiện</span>`;
         note.textContent = '';
-
-        errorDiv.textContent =
-          'Không tải được dữ liệu. Vui lòng thử lại.';
-
-        errorDiv.classList.remove('hidden');
-
+        return;
       }
 
+      const html = misses.map(m => {
+        return `<div class="inline-block mx-4 my-1">
+          <span class="text-3xl font-mono text-red-600">${m.last2}</span>
+          <span class="text-lg text-gray-700 ml-2">${formatVNDate(m.date)}</span>
+        </div>`;
+      }).join('<span class="text-2xl text-gray-400 mx-2">•</span>');
+
+      el.innerHTML = html;
+      note.textContent = fromCache
+        ? `📦 Lấy từ bộ nhớ tạm (dữ liệu đến ${formatVNDate(lastDataDate)})`
+        : `✅ Dữ liệu mới nhất trong nguồn: ${formatVNDate(lastDataDate)}`;
     }
 
-    // Copy dữ liệu
-    async function copyText(text, btn) {
-
-      if (!text) return;
-
+    async function computeAndShowMissDays() {
       try {
+        await loadDataset();
+        const misses = findTwoRecentMissDays();
+        const allDates = Array.from(dateMap.keys()).sort();
+        const lastDataDate = allDates[allDates.length - 1] || '';
 
         try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            misses, lastDataDate, savedAt: new Date().toISOString()
+          }));
+        } catch (e) {}
 
-          await navigator.clipboard.writeText(text);
-
-        } catch (err) {
-
-          const area = document.createElement('textarea');
-
-          area.value = text;
-
-          area.style.position = 'fixed';
-
-          area.style.opacity = '0';
-
-          document.body.append(area);
-
+        renderMissDays(misses, lastDataDate, false);
+      } catch (err) {
+        console.error(err);
+        let cached = null;
+        try { cached = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        if (cached) {
           try {
+            const obj = JSON.parse(cached);
+            renderMissDays(obj.misses, obj.lastDataDate, true);
+            return;
+          } catch (e) {}
+        }
+        document.getElementById('missContent').innerHTML =
+          `<span class="text-red-500">Lỗi tải dữ liệu. Vui lòng thử lại sau.</span>`;
+      }
+    }
 
-            area.select();
+    async function loadResults() {
+      const id = ++requestId;
+      const input = document.getElementById('selectedDate').value;
+      const resultsDiv = document.getElementById('results');
+      const combinedDiv = document.getElementById('combinedResult');
+      const todayDiv = document.getElementById('todayDB');
+      const errorDiv = document.getElementById('error');
 
-            if (!document.execCommand('copy')) {
-              throw new Error('Copy failed');
-            }
+      resultsDiv.classList.add('hidden');
+      todayDiv.classList.add('hidden');
+      displayedRecords = [];
+      errorDiv.classList.remove('hidden');
+      if (!input) {
+        errorDiv.textContent = 'Vui lòng chọn ngày!';
+        return;
+      }
+      errorDiv.textContent = 'Đang tải dữ liệu...';
 
-          } finally {
+      try {
+        await loadDataset();
+        if (id !== requestId) return;
 
-            area.remove();
-
-          }
-
+        // Lấy đúng 5 ngày theo lịch, từ cũ đến mới (không gồm ngày đã chọn).
+        const dates = Array.from({ length: 5 }, (_, i) => addDays(input, i - 5));
+        const todayRow = dateMap.get(input);
+        if (todayRow && todayRow.special != null) {
+          document.getElementById('todayDate').textContent = formatVNDate(input);
+          document.getElementById('twoLastDB').textContent = pad(Number(todayRow.special) % 100, 2);
+          todayDiv.classList.remove('hidden');
         }
 
-        const original = btn.textContent;
+        document.getElementById('dateRange').textContent =
+          `Từ ${formatVNDate(dates[0])} đến ${formatVNDate(dates[4])}`;
+        combinedDiv.replaceChildren();
 
-        btn.textContent = '✅ Đã copy!';
+        displayedRecords = dates.map((date, index) => {
+          const periods = [-7, -1].map(offset => {
+            const sourceDate = addDays(date, offset);
+            const row = dateMap.get(sourceDate);
+            return { date: sourceDate, offset, text: formatResult(row), exists: !!row };
+          });
+          const row = dateMap.get(date);
+          return {
+            date, periods,
+            text: periods.map(period => period.text).join('\n\n'),
+            note: index === 0 ? METHOD_NOTE : '',
+            last2: row && row.special != null ? pad(Number(row.special) % 100, 2) : null,
+            exists: periods.some(period => period.exists)
+          };
+        });
 
-        setTimeout(() => {
+        displayedRecords.forEach((record, index) => {
+          const card = document.createElement('section');
+          card.className = 'bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm';
 
-          btn.textContent = original;
+          const header = document.createElement('div');
+          header.className = 'flex flex-wrap justify-between items-center gap-2 mb-3';
+          const title = document.createElement('h3');
+          title.className = 'text-lg font-bold text-gray-800';
+          title.textContent = 'Ngày ' + formatVNDate(record.date);
+          const copyButton = document.createElement('button');
+          copyButton.className = 'px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold rounded-lg transition';
+          copyButton.textContent = '📋 Copy 2 kỳ';
+          copyButton.onclick = () => copyText(recordText(record, false), copyButton);
+          header.append(title, copyButton);
+          card.appendChild(header);
 
-        }, 2000);
+          if (record.last2 !== null) {
+            const db = document.createElement('p');
+            db.className = 'mb-3 text-sm font-semibold text-red-600';
+            db.textContent = '2 số cuối ĐB ngày ' + formatVNDate(record.date) + ': ' + record.last2;
+            card.appendChild(db);
+          }
 
+          const periodGrid = document.createElement('div');
+          periodGrid.className = 'grid grid-cols-1 gap-3';
+          record.periods.forEach(period => {
+            const section = document.createElement('div');
+            section.className = 'min-w-0';
+            const label = document.createElement('p');
+            label.className = 'text-sm font-semibold text-gray-600 mb-1';
+            label.textContent = 'Kỳ ' + (period.offset === -7 ? '1' : '2') + ' · ' + formatVNDate(period.date) + ' (ngày ' + period.offset + ')';
+            const pre = document.createElement('pre');
+            pre.className = 'result';
+            pre.textContent = period.text;
+            section.append(label, pre);
+            periodGrid.appendChild(section);
+          });
+          card.appendChild(periodGrid);
+
+          // Chỉ thêm ghi chú dưới bản ghi đầu tiên (ngày cũ nhất).
+          if (index === 0) {
+            const note = document.createElement('p');
+            note.className = 'mt-3 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-sm font-medium';
+            note.textContent = record.note;
+            card.appendChild(note);
+          }
+          combinedDiv.appendChild(card);
+        });
+
+        errorDiv.classList.add('hidden');
+        resultsDiv.classList.remove('hidden');
+        if (displayedRecords.every(record => !record.exists)) {
+          errorDiv.textContent = 'Không tìm thấy dữ liệu cho 10 kỳ cần xem. Nguồn có thể chưa cập nhật.';
+          errorDiv.classList.remove('hidden');
+        }
       } catch (err) {
-
-        alert('Copy thủ công: bôi đen phần dữ liệu rồi Ctrl+C');
-
+        if (id !== requestId) return;
+        console.error(err);
+        errorDiv.textContent = 'Không tải được dữ liệu. Vui lòng kiểm tra mạng và thử lại.';
+        errorDiv.classList.remove('hidden');
       }
-
     }
 
-    // Copy toàn bộ giải đặc biệt
-    // Mỗi ngày một dòng, bỏ qua ngày không có dữ liệu
+    function recordText(record, includeDate = true) {
+      return (includeDate ? formatVNDate(record.date) + '\n' : '')
+        + record.text + (record.note ? '\n' + record.note : '');
+    }
+
+    async function copyText(text, btn) {
+      const original = btn.dataset.originalLabel || btn.textContent;
+      btn.dataset.originalLabel = original;
+      try {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          // Dự phòng khi mở HTML trực tiếp từ máy hoặc trình duyệt chặn clipboard.
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          try {
+            area.select();
+            if (!document.execCommand('copy')) throw new Error('Copy failed');
+          } finally { area.remove(); }
+        }
+        btn.textContent = '✅ Đã copy!';
+        clearTimeout(btn.copyTimer);
+        btn.copyTimer = setTimeout(() => { btn.textContent = original; }, 1500);
+      } catch (err) {
+        alert('Không thể copy tự động. Bạn có thể bôi đen dữ liệu và nhấn Ctrl+C.');
+      }
+    }
+
     function copyAll(btn) {
-
-      const text = displayedDays
-
-        .filter(day => day.row)
-
-        .map(day => formatResult(day.row))
-
-        .join('\n');
-
-      if (!text) {
-
-        alert('Không có dữ liệu để copy!');
-
-        return;
-
-      }
-
-      copyText(text, btn);
-
+      if (!displayedRecords.length) return;
+      return copyText(displayedRecords.map(record => recordText(record)).join('\n\n'), btn);
     }
 
-    // Mặc định từ đầu tháng đến ngày hiện tại
     window.onload = () => {
+      // Hiện cache cũ trước (nếu có)
+      let cached = null;
+        try { cached = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      if (cached) {
+        try {
+          const obj = JSON.parse(cached);
+          renderMissDays(obj.misses, obj.lastDataDate, true);
+        } catch (e) {}
+      }
 
-      const now = new Date();
+      const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      document.getElementById('selectedDate').value = today;
 
-      const month =
-        `${now.getFullYear()}-${pad(now.getMonth() + 1, 2)}`;
-
-      document.getElementById('startDate').value =
-        `${month}-01`;
-
-      document.getElementById('endDate').value =
-        `${month}-${pad(now.getDate(), 2)}`;
-
+      computeAndShowMissDays();
+      loadResults();
     };
-
   </script>
-
 </body>
 </html>
