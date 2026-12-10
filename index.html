@@ -61,7 +61,7 @@
         <p class="text-red-600 text-sm font-medium mb-1">NGÀY ĐƯỢC CHỌN</p>
         <p id="todayDate" class="text-2xl font-bold text-gray-700"></p>
         <div class="mt-4">
-          <span class="text-xl text-gray-600">2 số cuối mã chính:</span>
+          <span class="text-xl text-gray-600">2 số cuối giải ĐB:</span>
           <span id="twoLastDB" class="ml-3 text-6xl font-mono font-bold text-red-600 tracking-widest"></span>
         </div>
       </div>
@@ -86,7 +86,7 @@
           </button>
         </div>
         <div id="remainingResult" class="space-y-4"></div>
-        <p id="remainingNote" class="mt-4 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-sm font-medium"></p>
+        <p id="remainingNote" class="whitespace-pre-line mt-4 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-sm font-medium"></p>
       </section>
     </div>
 
@@ -103,6 +103,7 @@
     let requestId = 0;
     const METHOD_NOTE = "tôi muốn bạn dùng phương pháp khác";
     const CONTINUE_NOTE = "tiếp tục sử dụng phương pháp gần nhất cho 8 kỳ này";
+    const CHECK_NOTE = "Kiểm tra kết quả 2 số cuối giải ĐB của từng kỳ với dàn số được chọn từ hai bảng dữ liệu của kỳ đó (không dùng kết quả thực tế để chọn số), ghi rõ kỳ nào trúng/trượt và tổng số kỳ trúng/trượt trong 8 kỳ; nếu thiếu dữ liệu thì ghi riêng số kỳ chưa thể kiểm tra.";
 
     async function loadDataset() {
       if (dataset) return;
@@ -288,7 +289,7 @@ G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pa
           todayDiv.classList.remove('hidden');
         }
 
-        document.getElementById('remainingNote').textContent = CONTINUE_NOTE;
+        document.getElementById('remainingNote').textContent = CONTINUE_NOTE + '\n' + CHECK_NOTE;
         firstDiv.replaceChildren();
         remainingDiv.replaceChildren();
 
@@ -324,12 +325,10 @@ G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pa
           header.append(title, copyButton);
           card.appendChild(header);
 
-          if (record.last2 !== null) {
-            const db = document.createElement('p');
-            db.className = 'mb-3 text-sm font-semibold text-red-600';
-            db.textContent = '2 số cuối ĐB: ' + record.last2;
-            card.appendChild(db);
-          }
+          const db = document.createElement('p');
+          db.className = 'mb-3 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-lg font-bold text-red-600';
+          db.textContent = resultLabel(record);
+          card.appendChild(db);
 
           const periodGrid = document.createElement('div');
           periodGrid.className = 'grid grid-cols-1 gap-3';
@@ -371,9 +370,14 @@ G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pa
       }
     }
 
+    function resultLabel(record) {
+      return 'Kết quả 2 số cuối giải ĐB: ' + (record.last2 ?? 'Chưa có dữ liệu');
+    }
+
     function recordText(record, includeHeading = true) {
       return (includeHeading ? 'Kỳ ' + record.number + '\n' : '')
-        + record.text + (record.note ? '\n' + record.note : '');
+        + record.text + '\n\n' + resultLabel(record)
+        + (record.note ? '\n' + record.note : '');
     }
 
     async function copyText(text, btn) {
@@ -406,7 +410,7 @@ G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pa
       const records = displayedRecords.slice(1);
       if (records.length !== 8) return;
       const text = records.map(record => recordText(record)).join('\n\n')
-        + '\n\n' + CONTINUE_NOTE;
+        + '\n\n' + CONTINUE_NOTE + '\n' + CHECK_NOTE;
       return copyText(text, btn);
     }
 
