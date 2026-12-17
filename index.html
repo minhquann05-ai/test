@@ -118,7 +118,7 @@
     const METHOD_NOTE = "tôi muốn bạn dùng phương pháp khác";
     function remainingNotes(count) {
       const continueNote = `tiếp tục sử dụng phương pháp gần nhất cho ${count} kỳ này`;
-      const checkNote = `Kiểm tra kết quả 2 số cuối giải ĐB của từng kỳ với dàn số được chọn từ hai bảng dữ liệu của kỳ đó (không dùng kết quả thực tế để chọn số), ghi rõ kỳ nào trúng/trượt và tổng số kỳ trúng/trượt trong ${count} kỳ; nếu thiếu dữ liệu thì ghi riêng số kỳ chưa thể kiểm tra. Tôi muốn bạn đổi phương pháp khác và kiểm tra điều kiện sau: Chuỗi thua dài nhất có thể là 2 ngày và ngày cuối cùng thua. Nếu không đáp ứng điều kiện thì tiếp tục đổi phương pháp.`;
+      const checkNote = `Kiểm tra kết quả 2 số cuối giải ĐB của từng kỳ với dàn số được chọn từ hai bảng dữ liệu của kỳ đó (không dùng kết quả thực tế để chọn số), ghi rõ kỳ nào trúng/trượt và tổng số kỳ trúng/trượt trong ${count} kỳ; nếu thiếu dữ liệu thì ghi riêng số kỳ chưa thể kiểm tra. Tôi muốn bạn đổi phương pháp khác và kiểm tra điều kiện sau: Chuỗi thua dài nhất phải đúng 2 ngày và ngày cuối cùng thua (ngày trước đó phải thắng, chỉ xét đến kỳ 30). Nếu không đáp ứng điều kiện thì tiếp tục đổi phương pháp.`;
       return continueNote + '\n' + checkNote;
     }
 
