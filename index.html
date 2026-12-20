@@ -32,12 +32,12 @@
 <body class="bg-gray-50 min-h-screen py-8">
   <div class="max-w-4xl mx-auto px-4">
     <h1 class="text-4xl font-bold text-center text-red-600 mb-2">📅 Data Archive Viewer</h1>
-    <p class="text-center text-gray-600 mb-6">Chọn ngày và số kỳ muốn xem → Mỗi kỳ gồm 2 bảng dữ liệu (ngày −7 và ngày −1)</p>
+    <p class="text-center text-gray-600 mb-6">Chọn ngày và số kỳ muốn xem → Mỗi kỳ chỉ hiển thị dữ liệu ngày liền trước (−1)</p>
     
     <!-- 2 NGÀY GẦN NHẤT KHÔNG XUẤT HIỆN -->
     <div id="missSection" class="miss-box rounded-3xl p-6 mb-8 text-center shadow-lg">
       <p class="text-yellow-700 text-sm font-medium mb-1">THỐNG KÊ CŨ</p>
-      <p class="text-lg font-semibold text-gray-800 mb-3">2 ngày gần nhất không xuất hiện trong dữ liệu ngày -1 và -7</p>
+      <p class="text-lg font-semibold text-gray-800 mb-3">2 ngày gần nhất có đuôi giải ĐB không xuất hiện trong bảng ngày −1</p>
       <div id="missContent" class="text-2xl font-bold text-gray-800">
         <span class="text-gray-500 text-lg">Đang tải & phân tích...</span>
       </div>
@@ -109,7 +109,7 @@
 
   <script>
     const DATA_URL = "https://raw.githubusercontent.com/khiemdoan/vietnam-lottery-xsmb-analysis/main/data/xsmb.json";
-    const STORAGE_KEY = "xsmb_miss_days_v2";
+    const STORAGE_KEY = "xsmb_miss_days_prev_only_v3";
     let dataset = null;
     let dateMap = new Map();
     let datasetPromise = null;
@@ -118,7 +118,7 @@
     const METHOD_NOTE = "tôi muốn bạn dùng phương pháp khác";
     function remainingNotes(count) {
       const continueNote = `tiếp tục sử dụng phương pháp gần nhất cho ${count} kỳ này`;
-      const checkNote = `Kiểm tra kết quả 2 số cuối giải ĐB của từng kỳ với dàn số được chọn từ hai bảng dữ liệu của kỳ đó (không dùng kết quả thực tế để chọn số), ghi rõ kỳ nào trúng/trượt và tổng số kỳ trúng/trượt trong ${count} kỳ; nếu thiếu dữ liệu thì ghi riêng số kỳ chưa thể kiểm tra. Tôi muốn bạn đổi phương pháp khác và kiểm tra điều kiện sau: Chuỗi thua dài nhất phải đúng 2 ngày và ngày cuối cùng thua (chỉ xét đến kỳ 30). Nếu không đáp ứng điều kiện thì tiếp tục đổi phương pháp.`;
+      const checkNote = `Kiểm tra kết quả 2 số cuối giải ĐB của từng kỳ với dàn số được chọn từ bảng dữ liệu ngày −1 của kỳ đó (không dùng kết quả thực tế để chọn số), ghi rõ kỳ nào trúng/trượt và tổng số kỳ trúng/trượt trong ${count} kỳ; nếu thiếu dữ liệu thì ghi riêng số kỳ chưa thể kiểm tra. Tôi muốn bạn đổi phương pháp khác và kiểm tra điều kiện sau: Chuỗi thua dài nhất phải đúng 2 ngày và ngày cuối cùng thua (chỉ xét đến kỳ 30). Nếu không đáp ứng điều kiện thì tiếp tục đổi phương pháp.`;
       return continueNote + '\n' + checkNote;
     }
 
@@ -220,20 +220,11 @@ G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pa
         if (!row) continue;
 
         const dayAgoStr = addDays(dateStr, -1);
-        const weekAgoStr = addDays(dateStr, -7);
         const dayRow = dateMap.get(dayAgoStr);
-        const weekRow = dateMap.get(weekAgoStr);
-
-        if (!dayRow || !weekRow) continue;
+        if (!dayRow) continue;
 
         const last2 = Number(row.special) % 100;
-        const allPrev = new Set([...getAllLast2(dayRow), ...getAllLast2(weekRow)]);
-
-        // === ĐIỀU KIỆN MỚI ===
-        // Nếu đã có ≥ 45 số thì bỏ qua ngày này (coi như không phải miss)
-        //if (allPrev.size >= 45) continue;
-
-        // Chỉ tính là miss khi số ĐB không nằm trong các số đã về
+        const allPrev = getAllLast2(dayRow);
         if (!allPrev.has(last2)) {
           misses.push({
             date: dateStr,
@@ -342,18 +333,14 @@ G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pa
         remainingDiv.replaceChildren();
 
         displayedRecords = dates.map((date, index) => {
-          const periods = [-7, -1].map(offset => {
-            const sourceDate = addDays(date, offset);
-            const row = dateMap.get(sourceDate);
-            return { date: sourceDate, offset, text: formatResult(row), exists: !!row };
-          });
+          const sourceRow = dateMap.get(addDays(date, -1));
           const row = dateMap.get(date);
           return {
-            date, periods, number: index + 1,
-            text: periods.map(period => period.text).join('\n\n'),
+            date, number: index + 1,
+            text: formatResult(sourceRow),
             note: index === 0 ? METHOD_NOTE : '',
             last2: row && row.special != null ? pad(Number(row.special) % 100, 2) : null,
-            exists: periods.some(period => period.exists)
+            exists: !!sourceRow
           };
         });
 
@@ -378,21 +365,13 @@ G.7 ${pad(row.prize7_1, 2)} ${pad(row.prize7_2, 2)} ${pad(row.prize7_3, 2)} ${pa
           db.textContent = resultLabel(record);
           card.appendChild(db);
 
-          const periodGrid = document.createElement('div');
-          periodGrid.className = 'grid grid-cols-1 gap-3';
-          record.periods.forEach(period => {
-            const section = document.createElement('div');
-            section.className = 'min-w-0';
-            const label = document.createElement('p');
-            label.className = 'text-sm font-semibold text-gray-600 mb-1';
-            label.textContent = 'Bảng ' + (period.offset === -7 ? '1' : '2');
-            const pre = document.createElement('pre');
-            pre.className = 'result';
-            pre.textContent = period.text;
-            section.append(label, pre);
-            periodGrid.appendChild(section);
-          });
-          card.appendChild(periodGrid);
+          const label = document.createElement('p');
+          label.className = 'text-sm font-semibold text-gray-600 mb-1';
+          label.textContent = 'Dữ liệu ngày −1';
+          const pre = document.createElement('pre');
+          pre.className = 'result';
+          pre.textContent = record.text;
+          card.append(label, pre);
 
           // Chỉ thêm ghi chú dưới bản ghi đầu tiên (ngày cũ nhất).
           if (index === 0) {
